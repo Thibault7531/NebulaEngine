@@ -156,7 +156,7 @@ void RendererLayer::OnImGuiRender()
         ImGui::EndMainMenuBar();
     }
 
-    if (m_ShowEngineSettingsWindow) Nebula::EngineSettingsManager::ShowSettingsWindow(0);
+    if (m_ShowEngineSettingsWindow) Nebula::EngineSettingsManager::ShowSettingsWindow();
     if (m_ShowImGuiDebugWindow) Nebula::Debug::ShowDebugWindow();
 }
 

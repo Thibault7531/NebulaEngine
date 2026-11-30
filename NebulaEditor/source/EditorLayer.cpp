@@ -52,7 +52,6 @@ namespace Nebula {
             OpenScene(path);
         });
 
-        Application::Get().GetMainWindowSwapchain()->SetVSyncMode(Graphics::VSyncMode::Adaptive);
         Platform::WindowManager::Get().GetMainWindow()->SetWindowHitTest([&](int x, int y)
         {
             ImGuiIO& io = ImGui::GetIO();
@@ -244,6 +243,16 @@ namespace Nebula {
             rect = {ImGui::GetItemRectMin().x - window_pos.first, ImGui::GetItemRectMin().y - window_pos.second, ImGui::GetItemRectMax().x - window_pos.first, ImGui::GetItemRectMax().y - window_pos.second};
             m_TitleBarButtons.emplace_back(rect);
 
+            FrameProfiler& frameProfiler = Application::Get().GetFrameProfiler();
+            float contentRegionMax = ImGui::GetContentRegionMax().x;
+            std::string fpsText = std::format("{:.1f} FPS ({:.1f} ms)", frameProfiler.GetMetrics().averageFPS, frameProfiler.GetMetrics().frameTimeMS);
+            float textSize = ImGui::CalcTextSize(fpsText.c_str()).x;
+            ImGui::SetCursorPosX(contentRegionMax/2 - textSize/2);
+
+            ImGui::BeginDisabled();
+            ImGui::Text(fpsText.c_str());
+            ImGui::EndDisabled();
+
 #ifdef NB_PLATFORM_LINUX
             ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, {0, 0});
             ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0);
@@ -386,7 +395,7 @@ namespace Nebula {
         m_ContentBrowserPanel.OnImGuiRender();
 
         // TODO: Add frame time
-        if (m_ShowEngineSettingsWindow) EngineSettingsManager::ShowSettingsWindow(0);
+        if (m_ShowEngineSettingsWindow) EngineSettingsManager::ShowSettingsWindow();
         if (m_ShowNebulaDebugWindow) Debug::ShowDebugWindow();
         if (m_ShowImGuiDemoWindow) ImGui::ShowDemoWindow();
 

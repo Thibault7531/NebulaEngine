@@ -3,6 +3,7 @@
 
 #include "LayerStack.h"
 #include "Nebula/CoreSystems/Core/Core.h"
+#include "Nebula/Debug/FrameProfiler.h"
 #include "Nebula/Graphics/Device.h"
 #include "Nebula/Graphics/SwapChain.h"
 #include "Nebula/ImGui/ImGuiLayer.h"
@@ -32,6 +33,7 @@ namespace Nebula {
 		Ref<Graphics::Device> GetDevice() const { return m_Device; }
 		Ref<Graphics::SwapChain> GetMainWindowSwapchain() const { return m_Swapchain; }
 		ImGuiLayer* GetImGuiLayer() const { return m_ImGuiLayer; }
+		FrameProfiler& GetFrameProfiler() { return m_FrameProfiler; }
 
 		inline static Application& Get() { return *s_Instance; }
 
@@ -50,7 +52,7 @@ namespace Nebula {
 		bool m_Running = true;
 		bool m_Minimized = false;
 		LayerStack m_LayerStack;
-		std::chrono::steady_clock::time_point m_LastFrameTime{};
+		FrameProfiler m_FrameProfiler;
 
 	private:
 		static  Application* s_Instance;

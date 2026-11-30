@@ -3,16 +3,19 @@
 #include <yaml-cpp/yaml.h>
 #include <magic_enum/magic_enum.hpp>
 
+#include "Application.h"
 #include "imgui.h"
 
 namespace Nebula
 {
-    void EngineSettingsManager::ShowSettingsWindow(Timestep timestep)
+    void EngineSettingsManager::ShowSettingsWindow()
     {
         ImGui::Begin("Engine Settings");
         {
-            ImGui::Text("Timestep: %.2f ms", timestep.GetMilliseconds());
-            ImGui::Text("FPS: %.2f", 1/timestep.GetSeconds());
+            FrameProfiler& profiler = Application::Get().GetFrameProfiler();
+
+            ImGui::Text("Frame Time: %.2f ms", profiler.GetMetrics().frameTimeMS);
+            ImGui::Text("FPS: %.2f", profiler.GetMetrics().averageFPS);
             ImGui::Separator();
             if (s_NeedsRestart)
             {

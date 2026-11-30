@@ -20,7 +20,7 @@ namespace Nebula
     {
     public:
         static EngineSettings& GetSettings() { return s_Settings; }
-        static void ShowSettingsWindow(Timestep timestep);
+        static void ShowSettingsWindow();
 
         static void SerializeSettings();
         static void DeserializeSettings();

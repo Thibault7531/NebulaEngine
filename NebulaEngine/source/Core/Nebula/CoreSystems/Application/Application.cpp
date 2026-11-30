@@ -131,6 +131,9 @@ namespace Nebula
 
 		while (m_Running) {
 			NB_PROFILE_SCOPE("RunLoop");
+
+			m_MainWindow->OnUpdate();
+
 #ifdef NB_PLATFORM_MACOS
 			NS::AutoreleasePool* pool = NS::AutoreleasePool::alloc()->init();
 #endif
@@ -139,8 +142,6 @@ namespace Nebula
 #ifdef NB_PLATFORM_MACOS
 			pool->release();
 #endif
-
-			m_MainWindow->OnUpdate();
 		}
 
 		m_Device->WaitIdle();
@@ -150,9 +151,7 @@ namespace Nebula
 	{
 		m_Swapchain->NewFrame();
 
-		std::chrono::steady_clock::time_point time = std::chrono::steady_clock::now();
-		const Timestep timestep = std::chrono::duration_cast<std::chrono::steady_clock::duration>(time - m_LastFrameTime).count() / 1000000000.f;
-		m_LastFrameTime = time;
+		Timestep timestep = m_FrameProfiler.GetFrameTime();
 
 		if (!m_Minimized)
 		{
@@ -172,6 +171,7 @@ namespace Nebula
 		}
 
 		m_Swapchain->Present();
+		m_FrameProfiler.Tick();
 	}
 
 	void Application::Shutdown()
