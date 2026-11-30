@@ -79,6 +79,10 @@ else ()
 endif ()
 
 
+# magic_enum
+add_subdirectory(magic_enum)
+
+
 # SDL3
 
 add_subdirectory(SDL)

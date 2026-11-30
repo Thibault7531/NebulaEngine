@@ -35,3 +35,6 @@
 [submodule "NebulaEngine/vendor/Vulkan-Headers"]
 	path = NebulaEngine/vendor/Vulkan-Headers
 	url = https://github.com/KhronosGroup/Vulkan-Headers.git
+[submodule "NebulaEngine/vendor/magic_enum"]
+	path = NebulaEngine/vendor/magic_enum
+	url = https://github.com/Neargye/magic_enum.git

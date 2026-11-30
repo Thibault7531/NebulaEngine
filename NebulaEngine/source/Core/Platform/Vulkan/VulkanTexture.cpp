@@ -476,6 +476,8 @@ namespace Nebula::Graphics
                 }
             }
             break;
+
+        default: break;
         }
     }
 

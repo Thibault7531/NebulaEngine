@@ -29,8 +29,8 @@ namespace Nebula::Graphics
 
         auto slangTargets{ std::to_array<slang::TargetDesc>({
             {
-                .format{SLANG_SPIRV},
-                .profile{s_GlobalSession->findProfile("spirv_1_4")}
+                .format = SLANG_SPIRV,
+                .profile = s_GlobalSession->findProfile("spirv_1_4")
             } })};
         auto slangOptions{ std::to_array<slang::CompilerOptionEntry>({
             {

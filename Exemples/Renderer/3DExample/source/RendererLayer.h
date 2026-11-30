@@ -37,5 +37,6 @@ private:
     Nebula::PerspectiveCameraController m_CameraController;
 
     bool m_ShowImGuiMenuBar = false;
+    bool m_ShowEngineSettingsWindow = false;
     bool m_ShowImGuiDebugWindow = false;
 };

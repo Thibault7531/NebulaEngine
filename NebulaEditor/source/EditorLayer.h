@@ -58,6 +58,7 @@ namespace Nebula {
         bool IsFirstRender = true;
         std::vector<glm::vec4> m_TitleBarButtons{};
 
+        bool m_ShowEngineSettingsWindow = false;
         bool m_ShowNebulaDebugWindow = false;
         bool m_ShowImGuiDemoWindow = false;
 

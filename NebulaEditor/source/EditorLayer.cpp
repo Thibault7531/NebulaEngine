@@ -10,6 +10,7 @@
 
 #include "Nebula.h"
 #include "Nebula/CoreSystems/Application/Application.h"
+#include "Nebula/CoreSystems/Application/EngineSettings.h"
 #include "Nebula/Debug/ImGuiDebugWindow.h"
 #include "Nebula/Graphics/Core/RendererAPI.h"
 #include "Nebula/Scene/SceneSerializer.h"
@@ -202,6 +203,10 @@ namespace Nebula {
 
                 ImGui::Separator();
 
+                if (ImGui::MenuItem("Settings", 0, m_ShowEngineSettingsWindow)) m_ShowEngineSettingsWindow = !m_ShowEngineSettingsWindow;
+
+                ImGui::Separator();
+
                 if (ImGui::MenuItem("Exit", "Alt + F4")) Application::Get().Shutdown();
 
                 ImGui::EndMenu();
@@ -380,6 +385,8 @@ namespace Nebula {
         m_SceneHierarchyPanel.OnImGuiRender();
         m_ContentBrowserPanel.OnImGuiRender();
 
+        // TODO: Add frame time
+        if (m_ShowEngineSettingsWindow) EngineSettingsManager::ShowSettingsWindow(0);
         if (m_ShowNebulaDebugWindow) Debug::ShowDebugWindow();
         if (m_ShowImGuiDemoWindow) ImGui::ShowDemoWindow();
 

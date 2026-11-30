@@ -81,6 +81,7 @@ target_link_libraries(Nebula PRIVATE
                       EnTT::EnTT
                       ImGui
                       ImGuizmo
+                      magic_enum::magic_enum
                       slang::slang
                       spdlog
                       yaml-cpp::yaml-cpp
@@ -96,6 +97,7 @@ target_include_directories(Nebula PRIVATE
                            ../../vendor/glm/glm
                            ../../vendor/imgui
                            ../../vendor/ImGuizmo/src
+                           ../../vendor/magic_enum/include
                            ../../vendor/metal-cpp
                            ../../vendor/nanosvg
                            ../../vendor/stb_image

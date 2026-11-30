@@ -1,6 +1,7 @@
 #include "Metal3Swapchain.h"
 
 #include "Metal3Queue.h"
+#include "Nebula/CoreSystems/Application/EngineSettings.h"
 #include "QuartzCore/CAMetalLayer.hpp"
 
 namespace Nebula::Graphics
@@ -11,11 +12,12 @@ namespace Nebula::Graphics
         surface->SetDevice(nullptr, m_Device->GetMetalDevice(), nullptr);
         m_MetalLayer = static_cast<CA::MetalLayer*>(surface->GetSurface());
         m_MetalLayer->setDisplaySyncEnabled(vsyncMode == VSyncMode::On || vsyncMode == VSyncMode::Adaptive);
-        m_MaxFramesInFlight = std::max(m_MaxFramesInFlight, static_cast<uint32_t>(m_MetalLayer->maximumDrawableCount()));
-        m_MetalDrawables.resize(m_MaxFramesInFlight);
-        m_Framebuffers.resize(m_MaxFramesInFlight);
-        m_InFlightFences.resize(m_MaxFramesInFlight);
-        for (uint32_t i = 0; i < m_MaxFramesInFlight; i++)
+        m_MaxFramesInFlight = EngineSettingsManager::GetSettings().MaxFramesInFlight;
+        m_FramesInFlight = std::min(m_MaxFramesInFlight, static_cast<uint32_t>(m_MetalLayer->maximumDrawableCount()));
+        m_MetalDrawables.resize(m_FramesInFlight);
+        m_Framebuffers.resize(m_FramesInFlight);
+        m_InFlightFences.resize(m_FramesInFlight);
+        for (uint32_t i = 0; i < m_FramesInFlight; i++)
         {
             m_InFlightFences[i] = m_Device->GetMetalDevice()->newSharedEvent();
             m_InFlightFences[i]->setSignaledValue(1);
@@ -25,7 +27,8 @@ namespace Nebula::Graphics
     void Metal3Swapchain::SetVSyncMode(VSyncMode mode)
     {
         m_VSyncMode = mode;
-        m_MetalLayer->setDisplaySyncEnabled(mode == VSyncMode::On || mode == VSyncMode::Adaptive);
+        m_EffectiveVSyncMode = (mode == VSyncMode::Inherit) ? EngineSettingsManager::GetSettings().VSyncMode : mode;
+        m_MetalLayer->setDisplaySyncEnabled(m_EffectiveVSyncMode == VSyncMode::On || m_EffectiveVSyncMode == VSyncMode::Adaptive);
     }
 
     void Metal3Swapchain::Resize(uint32_t width, uint32_t height)
@@ -37,6 +40,11 @@ namespace Nebula::Graphics
 
     void Metal3Swapchain::NewFrame()
     {
+        if (m_VSyncMode == VSyncMode::Inherit && m_EffectiveVSyncMode != EngineSettingsManager::GetSettings().VSyncMode)
+        {
+            SetVSyncMode(VSyncMode::Inherit);
+        }
+
         m_InFlightFences[m_CurrentFrameIndex]->waitUntilSignaledValue(1, UINT64_MAX);
 
         m_MetalDrawables[m_CurrentFrameIndex] = m_MetalLayer->nextDrawable();
@@ -57,6 +65,6 @@ namespace Nebula::Graphics
         commandBuffer->encodeSignalEvent(m_InFlightFences[m_CurrentFrameIndex], 1);
         commandBuffer->commit();
 
-        m_CurrentFrameIndex = (m_CurrentFrameIndex + 1) % m_MaxFramesInFlight;
+        m_CurrentFrameIndex = (m_CurrentFrameIndex + 1) % m_FramesInFlight;
     }
 }

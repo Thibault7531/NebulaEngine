@@ -9,7 +9,8 @@ namespace Nebula::Graphics
     {
         Off,
         On,
-        Adaptive
+        Adaptive,
+        Inherit
     };
 
     class SwapChain

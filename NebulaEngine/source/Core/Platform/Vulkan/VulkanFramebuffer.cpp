@@ -50,7 +50,7 @@ namespace Nebula::Graphics
         {
             switch (attachmentSpec.InternalFormat)
             {
-                case Texture::InternalFormat::Depth24Stencil8:
+            case Texture::InternalFormat::Depth24Stencil8:
                     {
                         VulkanDevice* vulkanDevice = dynamic_cast<VulkanDevice*>(m_Device);
                         vk::FormatProperties formatProperties = vulkanDevice->GetVKPhysicalDevice().getFormatProperties(vk::Format::eD24UnormS8Uint);
@@ -60,6 +60,7 @@ namespace Nebula::Graphics
                             CheckFormatSupport();
                         }
                     }
+            default: break;
             }
         }
     }

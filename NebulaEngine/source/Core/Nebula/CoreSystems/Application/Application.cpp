@@ -1,5 +1,6 @@
 #include "Application.h"
 
+#include "EngineSettings.h"
 #include "Nebula/CoreSystems/Core/Timestep.h"
 #include "Nebula/Graphics/Core/RendererAPI.h"
 #include "Nebula/Renderer/SceneRenderer.h"
@@ -19,6 +20,8 @@ namespace Nebula
 	{
 		NB_PROFILE_FUNCTION();
 
+		EngineSettingsManager::DeserializeSettings();
+
 		NB_CORE_ASSERT(!s_Instance, "Application already exists!");
 		s_Instance = this;
 
@@ -26,10 +29,8 @@ namespace Nebula
 
 		Platform::CoreUtils::InitThread();
 
-		Platform::GraphicsAPI api = Platform::GraphicsAPI::None;
-		if (Platform::Graphics::isGraphicsAPISupported(Platform::GraphicsAPI::Vulkan)) api = Platform::GraphicsAPI::Vulkan;
-		else if (Platform::Graphics::isGraphicsAPISupported(Platform::GraphicsAPI::Metal3)) api = Platform::GraphicsAPI::Metal3;
-		else NB_CORE_ASSERT(false, "No supported Graphics API found!");
+		Platform::GraphicsAPI api = EngineSettingsManager::GetSettings().GraphicsAPI;
+		NB_CORE_ASSERT(Platform::Graphics::isGraphicsAPISupported(api), "Selected Graphics API is not supported!");
 
 		props.API = api;
 		m_MainWindow = Platform::WindowManager::Get().CreateMainWindow(props);
@@ -38,8 +39,7 @@ namespace Nebula
 		Graphics::RendererAPI::Init(api);
 
 		m_Device = Graphics::Device::CreateDefaultDevice();
-		m_Swapchain = m_Device->CreateSwapchain(m_MainWindow->GetSurface(), Graphics::VSyncMode::Adaptive, {m_MainWindow->GetClientSize().first, m_MainWindow->GetClientSize().second}, 0);
-
+		m_Swapchain = m_Device->CreateSwapchain(m_MainWindow->GetSurface(), Graphics::VSyncMode::Inherit, {m_MainWindow->GetClientSize().first, m_MainWindow->GetClientSize().second}, 0);
 		SceneRenderer::Init();
 		Renderer2D::Init();
 
@@ -62,6 +62,8 @@ namespace Nebula
 
 		Platform::WindowManager::Get().DestroyMainWindow();
 		m_MainWindow.reset();
+
+		EngineSettingsManager::SerializeSettings();
 	}
 
 	void Application::PushLayer(Layer* layer)

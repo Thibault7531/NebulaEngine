@@ -27,7 +27,7 @@ namespace Nebula::Graphics
         ~VulkanSwapChain() override;
 
         virtual void SetVSyncMode(VSyncMode mode) override;
-        virtual VSyncMode GetVSyncMode() const override { return m_VSyncMode; }
+        virtual VSyncMode GetVSyncMode() const override { return m_EffectiveVSyncMode; }
         virtual void Resize(uint32_t width, uint32_t height) override;
 
         virtual void NewFrame() override;
@@ -35,7 +35,7 @@ namespace Nebula::Graphics
         virtual void Present() override;
 
         virtual FramebufferSpecification GetFramebufferSpecification() override { return m_FramebufferSpec; }
-        virtual uint32_t GetMaxFramesInFlight() const override { return m_MaxFramesInFlight; }
+        virtual uint32_t GetMaxFramesInFlight() const override { return m_FramesInFlight; }
         virtual uint32_t GetCurrentFrameIndex() const override { return m_CurrentFrameSlotIndex; }
 
     public:
@@ -54,7 +54,9 @@ namespace Nebula::Graphics
 
         vk::SwapchainKHR m_Swapchain;
         VSyncMode m_VSyncMode;
+        VSyncMode m_EffectiveVSyncMode;
         uint8_t m_MaxFramesInFlight;
+        uint8_t m_FramesInFlight;
         uint32_t m_CurrentFrameSlotIndex;
         std::vector<VulkanFrameSlot> m_FrameSlots;
         uint32_t m_CurrentFrameIndex = 0;

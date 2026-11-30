@@ -1,6 +1,7 @@
 #include "RendererLayer.h"
 
 #include "gtc/type_ptr.hpp"
+#include "Nebula/CoreSystems/Application/EngineSettings.h"
 #include "Nebula/Debug/ImGuiDebugWindow.h"
 
 RendererLayer::RendererLayer()
@@ -157,6 +158,13 @@ void RendererLayer::OnImGuiRender()
         ImGui::BeginMainMenuBar();
         {
             ImGui::BeginMenu("Nebula Engine", false);
+            if (ImGui::BeginMenu("File"))
+            {
+                if (ImGui::MenuItem("Settings", 0, m_ShowEngineSettingsWindow)) m_ShowEngineSettingsWindow = !m_ShowEngineSettingsWindow;
+                ImGui::Separator();
+                if (ImGui::MenuItem("Exit")) Nebula::Application::Get().Shutdown();
+                ImGui::EndMenu();
+            }
             if (ImGui::BeginMenu("Debug"))
             {
                 if (ImGui::MenuItem("Show Debug Window", 0, m_ShowImGuiDebugWindow)) m_ShowImGuiDebugWindow = !m_ShowImGuiDebugWindow;
@@ -166,6 +174,7 @@ void RendererLayer::OnImGuiRender()
         ImGui::EndMainMenuBar();
     }
 
+    if (m_ShowEngineSettingsWindow) Nebula::EngineSettingsManager::ShowSettingsWindow(0);
     if (m_ShowImGuiDebugWindow) Nebula::Debug::ShowDebugWindow();
 
     ImGui::Begin("Settings");

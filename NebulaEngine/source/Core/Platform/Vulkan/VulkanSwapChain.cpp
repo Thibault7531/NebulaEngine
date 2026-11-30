@@ -2,6 +2,7 @@
 
 #include "VulkanQueue.h"
 #include "VulkanTexture.h"
+#include "Nebula/CoreSystems/Application/EngineSettings.h"
 
 namespace Nebula::Graphics
 {
@@ -34,6 +35,11 @@ namespace Nebula::Graphics
 
     void VulkanSwapChain::NewFrame()
     {
+        if (m_VSyncMode == VSyncMode::Inherit && m_EffectiveVSyncMode != EngineSettingsManager::GetSettings().VSyncMode)
+        {
+            Invalidate();
+        }
+
         vk::Result result = m_Device->GetVKLogicalDevice().waitForFences(1, &m_FrameSlots[m_CurrentFrameSlotIndex].Fence, true, UINT64_MAX);
         if (result != vk::Result::eSuccess)
         {
@@ -92,11 +98,21 @@ namespace Nebula::Graphics
             return;
         }
 
-        m_CurrentFrameSlotIndex = (m_CurrentFrameSlotIndex + 1) % m_MaxFramesInFlight;
+        m_CurrentFrameSlotIndex = (m_CurrentFrameSlotIndex + 1) % m_FramesInFlight;
     }
 
     void VulkanSwapChain::Invalidate()
     {
+        if (m_VSyncMode == VSyncMode::Inherit)
+        {
+            m_EffectiveVSyncMode = EngineSettingsManager::GetSettings().VSyncMode;
+        }
+        else
+        {
+            m_EffectiveVSyncMode = m_VSyncMode;
+        }
+        m_MaxFramesInFlight = EngineSettingsManager::GetSettings().MaxFramesInFlight;
+
         if (m_Swapchain)
         {
             m_Device->GetVKLogicalDevice().waitIdle();
@@ -131,7 +147,7 @@ namespace Nebula::Graphics
         swapchainCreateInfo.imageUsage = vk::ImageUsageFlagBits::eColorAttachment;
         swapchainCreateInfo.preTransform = vk::SurfaceTransformFlagBitsKHR::eIdentity;
         swapchainCreateInfo.compositeAlpha = vk::CompositeAlphaFlagBitsKHR::eOpaque;
-        swapchainCreateInfo.presentMode = GetVKPresentMode(m_VSyncMode);
+        swapchainCreateInfo.presentMode = GetVKPresentMode(m_EffectiveVSyncMode);
         swapchainCreateInfo.oldSwapchain = m_Swapchain;
         m_Swapchain = m_Device->GetVKLogicalDevice().createSwapchainKHR(swapchainCreateInfo);
 
@@ -143,8 +159,8 @@ namespace Nebula::Graphics
         semaphoreCreateInfo.sType = vk::StructureType::eSemaphoreCreateInfo;
 
         std::vector<vk::Image> swapchainImages = m_Device->GetVKLogicalDevice().getSwapchainImagesKHR(m_Swapchain);
-        m_MaxFramesInFlight = std::min(3, static_cast<int32_t>(swapchainImages.size()));
-        m_FrameSlots = std::vector<VulkanFrameSlot>(m_MaxFramesInFlight);
+        m_FramesInFlight = std::min(static_cast<int32_t>(m_MaxFramesInFlight), static_cast<int32_t>(swapchainImages.size()));
+        m_FrameSlots = std::vector<VulkanFrameSlot>(m_FramesInFlight);
         m_Frames = std::vector<VulkanFrame>(swapchainImages.size());
         for (uint32_t index = 0; index < swapchainImages.size(); index++)
         {
@@ -152,7 +168,7 @@ namespace Nebula::Graphics
             m_Frames[index].Framebuffer = m_Device->CreateFramebufferForSwapchain(m_FramebufferSpec, m_SwapchainTextureIndex, texture);
             m_Frames[index].RenderCompleteSemaphore = m_Device->GetVKLogicalDevice().createSemaphore(semaphoreCreateInfo);
         }
-        for (uint32_t index = 0; index < m_MaxFramesInFlight; index++)
+        for (uint32_t index = 0; index < m_FramesInFlight; index++)
         {
             m_FrameSlots[index].Fence = m_Device->GetVKLogicalDevice().createFence(fenceCreateInfo);
             m_FrameSlots[index].ImageAcquiredSemaphore = m_Device->GetVKLogicalDevice().createSemaphore(semaphoreCreateInfo);
@@ -172,6 +188,7 @@ namespace Nebula::Graphics
         case VSyncMode::Off: return vk::PresentModeKHR::eImmediate;
         case VSyncMode::On: return vk::PresentModeKHR::eFifo;
         case VSyncMode::Adaptive: return vk::PresentModeKHR::eFifo;
+        default: return vk::PresentModeKHR::eImmediate;
         }
     }
 }

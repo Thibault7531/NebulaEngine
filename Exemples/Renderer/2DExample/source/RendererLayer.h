@@ -38,5 +38,6 @@ private:
     glm::vec4 m_Color {0.f, 0.f, 0.f, 1.f};
 
     bool m_ShowImGuiMenuBar = false;
+    bool m_ShowEngineSettingsWindow = false;
     bool m_ShowImGuiDebugWindow = false;
 };
