@@ -67,7 +67,8 @@ namespace Nebula::Graphics
             return;
         }
 
-        Ref<VulkanQueue> graphicsQueue = std::dynamic_pointer_cast<VulkanQueue>(m_Device->GetGraphicsQueue());
+        //Ref<VulkanQueue> graphicsQueue = std::dynamic_pointer_cast<VulkanQueue>(m_Device->GetGraphicsQueue());
+        Ref<VulkanQueue> graphicsQueue = m_Device->GetGraphicsQueue().As<VulkanQueue>();
         graphicsQueue->NewFrame(m_FrameSlots[m_CurrentFrameSlotIndex].ImageAcquiredSemaphore);
     }
 
@@ -75,7 +76,7 @@ namespace Nebula::Graphics
 
     void VulkanSwapChain::Present()
     {
-        Ref<VulkanQueue> graphicsQueue = std::dynamic_pointer_cast<VulkanQueue>(m_Device->GetGraphicsQueue());
+        Ref<VulkanQueue> graphicsQueue = m_Device->GetGraphicsQueue().As<VulkanQueue>();
         graphicsQueue->EndFrame(m_Frames[m_CurrentFrameIndex].RenderCompleteSemaphore, m_FrameSlots[m_CurrentFrameSlotIndex].Fence);
 
         vk::PresentInfoKHR presentInfo;

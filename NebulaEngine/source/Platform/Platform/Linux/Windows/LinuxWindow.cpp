@@ -62,7 +62,7 @@ namespace Nebula::Platform
     LinuxWindow::~LinuxWindow()
     {
         NB_PLATFORM_INFO("Destroying window {0}", m_Properties.Title);
-        m_Surface.reset();
+        m_Surface = nullptr;
         SDL_DestroyWindow(m_Window);
     }
 

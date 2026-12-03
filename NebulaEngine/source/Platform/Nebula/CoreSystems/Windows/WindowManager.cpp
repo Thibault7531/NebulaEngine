@@ -31,7 +31,7 @@ namespace Nebula::Platform
             i++;
         }
 
-        m_MainWindow.reset();
+        m_MainWindow = nullptr;
     }
 
     Ref<Window> WindowManager::CreateWindow(const WindowProperties& props)

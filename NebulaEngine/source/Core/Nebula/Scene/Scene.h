@@ -9,7 +9,7 @@ namespace Nebula
 {
     class Entity;
 
-    class Scene
+    class Scene : public RefCounted
     {
     public:
         Scene();

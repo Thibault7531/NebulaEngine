@@ -35,7 +35,7 @@ namespace Nebula
 	private:
 		bool m_BlockEvents = true;
 
-		Ref<ImGuiPlatform> m_ImGuiPlatform;
+		std::unique_ptr<ImGuiPlatform> m_ImGuiPlatform;
 
 	public:
 		static ImGuiFonts s_Fonts;

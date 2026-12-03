@@ -152,7 +152,7 @@ namespace Nebula::Graphics
         imageBarrier.dstAccessMask = vk::AccessFlagBits2::eTransferWrite;
         imageBarrier.dstStageMask = vk::PipelineStageFlagBits2::eTransfer;
 
-        Ref<VulkanQueue> graphicsQueue = std::dynamic_pointer_cast<VulkanQueue>(m_Device->GetGraphicsQueue());
+        Ref<VulkanQueue> graphicsQueue = m_Device->GetGraphicsQueue().As<VulkanQueue>();
 
         vk::CommandBufferAllocateInfo commandBufferAllocateInfo;
         commandBufferAllocateInfo.sType = vk::StructureType::eCommandBufferAllocateInfo;
@@ -298,7 +298,7 @@ namespace Nebula::Graphics
         imageBarrier.dstAccessMask = vk::AccessFlagBits2::eTransferWrite;
         imageBarrier.dstStageMask = vk::PipelineStageFlagBits2::eTransfer;
 
-        Ref<VulkanQueue> graphicsQueue = std::dynamic_pointer_cast<VulkanQueue>(m_Device->GetGraphicsQueue());
+        Ref<VulkanQueue> graphicsQueue = m_Device->GetGraphicsQueue().As<VulkanQueue>();
 
         vk::CommandBufferAllocateInfo commandBufferAllocateInfo;
         commandBufferAllocateInfo.sType = vk::StructureType::eCommandBufferAllocateInfo;
@@ -387,7 +387,7 @@ namespace Nebula::Graphics
         imageBarrier.dstAccessMask = vk::AccessFlagBits2::eTransferRead;
         imageBarrier.dstStageMask = vk::PipelineStageFlagBits2::eTransfer;
 
-        Ref<VulkanQueue> graphicsQueue = std::dynamic_pointer_cast<VulkanQueue>(m_Device->GetGraphicsQueue());
+        Ref<VulkanQueue> graphicsQueue = m_Device->GetGraphicsQueue().As<VulkanQueue>();
 
         vk::CommandBufferAllocateInfo commandBufferAllocateInfo;
         commandBufferAllocateInfo.sType = vk::StructureType::eCommandBufferAllocateInfo;

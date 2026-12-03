@@ -5,7 +5,7 @@
 
 namespace Nebula::Graphics
 {
-    class CommandBuffer
+    class CommandBuffer : public RefCounted
     {
     public:
         virtual ~CommandBuffer() = default;

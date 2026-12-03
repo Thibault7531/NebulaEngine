@@ -2,8 +2,8 @@
 
 #include <climits>
 #include <string>
-#include <Core/Nebula/CoreSystems/Core/Core.h>
 
+#include "Core/Nebula/CoreSystems/Core/Ref.h"
 #include "Platform/Nebula/CoreSystems/Events/Event.h"
 #include "Platform/Nebula/CoreSystems/Graphics/GraphicsAPI.h"
 #include "Platform/Nebula/CoreSystems/Graphics/Surface.h"
@@ -60,7 +60,7 @@ namespace Nebula::Platform
         mutable GraphicsAPI API = GraphicsAPI::None;
     };
 
-    class Window
+    class Window : public RefCounted
     {
     public:
         virtual ~Window() = default;

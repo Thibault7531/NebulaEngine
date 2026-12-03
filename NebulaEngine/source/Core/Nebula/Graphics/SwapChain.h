@@ -13,7 +13,7 @@ namespace Nebula::Graphics
         Inherit
     };
 
-    class SwapChain
+    class SwapChain : public RefCounted
     {
     public:
         virtual ~SwapChain() = default;

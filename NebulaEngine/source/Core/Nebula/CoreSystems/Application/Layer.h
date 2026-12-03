@@ -6,7 +6,7 @@
 namespace Nebula
 {
 
-	class Layer
+	class Layer : public RefCounted
 	{
 	public:
 		Layer(const std::string& name = "Layer");

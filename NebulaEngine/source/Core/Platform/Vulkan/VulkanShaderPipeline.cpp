@@ -19,7 +19,7 @@ namespace Nebula::Graphics
         uint32_t pipelineSetCount = 0;
         for (const auto& stage : m_Specification.stages)
         {
-            Ref<VulkanShaderModule> vulkanShaderModule = std::dynamic_pointer_cast<VulkanShaderModule>(stage.Module);
+            Ref<VulkanShaderModule> vulkanShaderModule = stage.Module.As<VulkanShaderModule>();
             pipelineSetCount = std::max(pipelineSetCount, vulkanShaderModule->GetLayout().GetSetCount());
         }
         std::vector<vk::DescriptorSetLayout> descriptorSetLayouts(pipelineSetCount, nullptr);
@@ -28,7 +28,7 @@ namespace Nebula::Graphics
             std::map<uint32_t, vk::DescriptorSetLayoutBinding> bindingsByIndex;
             for (const auto& stage : m_Specification.stages)
             {
-                Ref<VulkanShaderModule> vulkanShaderModule = std::dynamic_pointer_cast<VulkanShaderModule>(stage.Module);
+                Ref<VulkanShaderModule> vulkanShaderModule = stage.Module.As<VulkanShaderModule>();
                 for (const auto& resource : vulkanShaderModule->GetLayout().Resources)
                 {
                     if (resource.Set == i)
@@ -107,7 +107,7 @@ namespace Nebula::Graphics
         std::vector<vk::PipelineShaderStageCreateInfo> shaderStages;
         for (const auto& stage : m_Specification.stages)
         {
-            Ref<VulkanShaderModule> vulkanShaderModule = std::dynamic_pointer_cast<VulkanShaderModule>(stage.Module);
+            Ref<VulkanShaderModule> vulkanShaderModule = stage.Module.As<VulkanShaderModule>();
             vk::PipelineShaderStageCreateInfo shaderStageCreateInfo;
             shaderStageCreateInfo.sType = vk::StructureType::ePipelineShaderStageCreateInfo;
             shaderStageCreateInfo.stage = GetVulkanShaderStage(stage.ShaderStage);
@@ -226,7 +226,7 @@ namespace Nebula::Graphics
     {
         for (const auto& stage : m_Specification.stages)
         {
-            Ref<VulkanShaderModule> vulkanShaderModule = std::dynamic_pointer_cast<VulkanShaderModule>(stage.Module);
+            Ref<VulkanShaderModule> vulkanShaderModule = stage.Module.As<VulkanShaderModule>();
             ShaderReflectionLayout layout = vulkanShaderModule->GetLayout();
             if (layout.ResourceIndex.find(uniformBlockName) != layout.ResourceIndex.end())
             {
@@ -241,7 +241,7 @@ namespace Nebula::Graphics
         uint32_t location = 0;
         for (const auto& stage : m_Specification.stages)
         {
-            Ref<VulkanShaderModule> vulkanShaderModule = std::dynamic_pointer_cast<VulkanShaderModule>(stage.Module);
+            Ref<VulkanShaderModule> vulkanShaderModule = stage.Module.As<VulkanShaderModule>();
             ShaderReflectionLayout layout = vulkanShaderModule->GetLayout();
             if (layout.ResourceIndex.find(uniformBlockName) != layout.ResourceIndex.end())
             {
@@ -258,7 +258,7 @@ namespace Nebula::Graphics
         uint32_t set = 0;
         for (const auto& stage : m_Specification.stages)
         {
-            Ref<VulkanShaderModule> vulkanShaderModule = std::dynamic_pointer_cast<VulkanShaderModule>(stage.Module);
+            Ref<VulkanShaderModule> vulkanShaderModule = stage.Module.As<VulkanShaderModule>();
             ShaderReflectionLayout layout = vulkanShaderModule->GetLayout();
             if (layout.ResourceIndex.find(uniformBlockName) != layout.ResourceIndex.end())
             {
@@ -275,7 +275,7 @@ namespace Nebula::Graphics
         ResourceBinding resourceBinding{};
         for (const auto& stage : m_Specification.stages)
         {
-            Ref<VulkanShaderModule> vulkanShaderModule = std::dynamic_pointer_cast<VulkanShaderModule>(stage.Module);
+            Ref<VulkanShaderModule> vulkanShaderModule = stage.Module.As<VulkanShaderModule>();
             ShaderReflectionLayout layout = vulkanShaderModule->GetLayout();
             if (layout.ResourceIndex.find(uniformBlockName) != layout.ResourceIndex.end())
             {
@@ -290,8 +290,7 @@ namespace Nebula::Graphics
     {
         for (const auto& stage : m_Specification.stages)
         {
-            const Ref<VulkanShaderModule> module =
-                std::dynamic_pointer_cast<VulkanShaderModule>(stage.Module);
+            const Ref<VulkanShaderModule> module = stage.Module.As<VulkanShaderModule>();
             for (const auto& resource : module->GetLayout().Resources)
             {
                 if (resource.Type == type)

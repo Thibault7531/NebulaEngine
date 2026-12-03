@@ -6,7 +6,7 @@
 namespace Nebula
 {
 
-    class Mesh
+    class Mesh : public RefCounted
     {
     public:
         Mesh(const Ref<Graphics::VertexArray>& vertexArray);

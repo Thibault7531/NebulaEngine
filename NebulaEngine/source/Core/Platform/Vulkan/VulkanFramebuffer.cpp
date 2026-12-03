@@ -18,7 +18,7 @@ namespace Nebula::Graphics
 
     VulkanFramebuffer::VulkanFramebuffer(Device* device, FramebufferSpecification framebufferSpec, uint32_t swapchainTextureIndex,
         Ref<Texture2D> swapchainTexture)
-            : m_Spec{framebufferSpec}, m_SwapchainTextureIndex{static_cast<int32_t>(swapchainTextureIndex)}, m_SwapchainTexture{std::dynamic_pointer_cast<VulkanTexture2D>(swapchainTexture)}, m_Device{device}
+            : m_Spec{framebufferSpec}, m_SwapchainTextureIndex{static_cast<int32_t>(swapchainTextureIndex)}, m_SwapchainTexture{swapchainTexture.As<VulkanTexture2D>()}, m_Device{device}
     {
         CheckFormatSupport();
         for (Texture::TextureSpecification attachment : m_Spec.AttachmentSpec.Attachments)
@@ -74,9 +74,9 @@ namespace Nebula::Graphics
         for (uint32_t attachment = 0; attachment < m_ColorAttachmentSpecs.size(); attachment++)
         {
             if (attachment == m_SwapchainTextureIndex) m_ColorAttachments[attachment] = m_SwapchainTexture;
-            else m_ColorAttachments[attachment] = std::dynamic_pointer_cast<VulkanTexture2D>(m_Device->CreateTexture2D(m_Spec.width, m_Spec.height, m_ColorAttachmentSpecs[attachment]));
+            else m_ColorAttachments[attachment] = m_Device->CreateTexture2D(m_Spec.width, m_Spec.height, m_ColorAttachmentSpecs[attachment]).As<VulkanTexture2D>();
         }
 
-        m_DepthAttachment = std::dynamic_pointer_cast<VulkanTexture2D>(m_Device->CreateTexture2D(m_Spec.width, m_Spec.height, m_DepthAttachmentSpec));
+        m_DepthAttachment = m_Device->CreateTexture2D(m_Spec.width, m_Spec.height, m_DepthAttachmentSpec).As<VulkanTexture2D>();
     }
 }

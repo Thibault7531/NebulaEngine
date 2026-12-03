@@ -8,7 +8,7 @@
 
 namespace Nebula::Graphics
 {
-    class Texture
+    class Texture : public RefCounted
     {
     public:
         enum class InternalFormat

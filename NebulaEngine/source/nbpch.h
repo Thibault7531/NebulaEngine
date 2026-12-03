@@ -13,6 +13,7 @@
 #include <unordered_set>
 #include <vector>
 
+#include "Core/Nebula/CoreSystems/Core/Ref.h"
 #include "Core/Nebula/CoreSystems/Core/Log.h"
 #include "Core/Nebula/Debug/Instrumentor.h"
 

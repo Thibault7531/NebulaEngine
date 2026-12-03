@@ -43,7 +43,7 @@ namespace Nebula
 		if (Platform::Theme::GetTheme() == Platform::Theme::ThemeType::Dark) SetDarkTheme();
 		else SetLightTheme();
 
-		m_ImGuiPlatform = CreateRef<ImGuiPlatform>();
+		m_ImGuiPlatform = std::make_unique<ImGuiPlatform>();
 		m_ImGuiPlatform->Init(Platform::WindowManager::Get().GetMainWindow());
 
 		ImGuiRenderer::Init();

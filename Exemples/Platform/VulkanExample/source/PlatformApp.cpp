@@ -176,7 +176,7 @@ int main()
 
     NB_PLATFORM_INFO("Successfully created Vulkan device and allocator");
 
-    Nebula::Ref<Nebula::Graphics::Surface> surface = std::dynamic_pointer_cast<Nebula::Graphics::Surface>(window->GetSurface());
+    Nebula::Ref<Nebula::Graphics::Surface> surface = window->GetSurface();
     surface->SetDevice(&physicalDevices[0], &device, &queue);
     vk::SurfaceKHR surfaceKHR = static_cast<VkSurfaceKHR>(surface->GetSurface());
 
@@ -215,7 +215,7 @@ int main()
         swapchainImageViews[imageIndex] = device.createImageView(imageViewCreateInfo);
     }
 
-    const uint32_t maxFramesInFlight = surfaceCapabilities.maxImageCount;
+    const uint32_t maxFramesInFlight = std::min(static_cast<uint32_t>(swapchainImages.size()), 3u);
     uint32_t frameInFlightIndex = 0;
 
     vk::SemaphoreCreateInfo semaphoreCreateInfo;

@@ -2,9 +2,11 @@
 
 #include <string>
 
+#include "Core/Nebula/CoreSystems/Core/Ref.h"
+
 namespace Nebula::Graphics
 {
-    class Surface
+    class Surface : public RefCounted
     {
     public:
         virtual ~Surface() = default;

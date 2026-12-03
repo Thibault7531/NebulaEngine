@@ -64,7 +64,7 @@ namespace Nebula::Graphics
         vk::CommandBuffer nativeCommandBuffer;
         if (commandBuffer)
         {
-            Ref<VulkanCommandBuffer> vulkanCommandBuffer = std::dynamic_pointer_cast<VulkanCommandBuffer>(commandBuffer);
+            Ref<VulkanCommandBuffer> vulkanCommandBuffer = commandBuffer.As<VulkanCommandBuffer>();
             nativeCommandBuffer = vulkanCommandBuffer->GetVKCommandBuffer();
         }
 

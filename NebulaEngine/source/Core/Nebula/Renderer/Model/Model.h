@@ -8,7 +8,7 @@
 namespace Nebula
 {
 
-    class Model
+    class Model : public RefCounted
     {
     public:
         Model(const std::string& path);

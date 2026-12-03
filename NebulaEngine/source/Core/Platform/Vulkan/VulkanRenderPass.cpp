@@ -16,7 +16,7 @@ namespace Nebula::Graphics
         std::vector<vk::RenderingAttachmentInfo> colorAttachmentInfos;
         for (uint32_t colorAttachmentIndex = 0; colorAttachmentIndex < framebuffer->GetColorAttachmentCount(); colorAttachmentIndex++)
         {
-            Ref<VulkanTexture2D> colorAttachment = std::dynamic_pointer_cast<VulkanTexture2D>(framebuffer->GetColorAttachment(colorAttachmentIndex));
+            Ref<VulkanTexture2D> colorAttachment = framebuffer->GetColorAttachment(colorAttachmentIndex).As<VulkanTexture2D>();
             vk::Image colorAttachmentImage = colorAttachment->GetVKImage();
             vk::ImageMemoryBarrier2 imageBarrier;
             imageBarrier.sType = vk::StructureType::eImageMemoryBarrier2;
@@ -42,7 +42,7 @@ namespace Nebula::Graphics
         }
         if (framebuffer->GetDepthAttachment())
         {
-            Ref<VulkanTexture2D> depthAttachment = std::dynamic_pointer_cast<VulkanTexture2D>(framebuffer->GetDepthAttachment());
+            Ref<VulkanTexture2D> depthAttachment = framebuffer->GetDepthAttachment().As<VulkanTexture2D>();
             vk::Image depthAttachmentImage = depthAttachment->GetVKImage();
             vk::ImageMemoryBarrier2 imageBarrier;
             imageBarrier.sType = vk::StructureType::eImageMemoryBarrier2;
@@ -132,7 +132,7 @@ namespace Nebula::Graphics
 
     RenderPass& VulkanRenderPass::SetShaderPipeline(Ref<ShaderPipeline> pipeline)
     {
-        Ref<VulkanShaderPipeline> vulkanPipeline = std::dynamic_pointer_cast<VulkanShaderPipeline>(pipeline);
+        Ref<VulkanShaderPipeline> vulkanPipeline = pipeline.As<VulkanShaderPipeline>();
         m_CommandBuffer->GetVKCommandBuffer().bindPipeline(vk::PipelineBindPoint::eGraphics, vulkanPipeline->GetVKPipeline());
         m_CurrentlyBoundShaderPipeline = vulkanPipeline;
         return *this;
@@ -140,7 +140,7 @@ namespace Nebula::Graphics
 
     RenderPass& VulkanRenderPass::SetUniformBlock(const std::string& blockName, Ref<UniformBuffer> buffer, uint32_t instanceIndex)
     {
-        Ref<VulkanUniformBuffer> vulkanBuffer = std::dynamic_pointer_cast<VulkanUniformBuffer>(buffer);
+        Ref<VulkanUniformBuffer> vulkanBuffer = buffer.As<VulkanUniformBuffer>();
 
         vk::DescriptorBufferInfo descriptorBufferInfo;
         descriptorBufferInfo.buffer = vulkanBuffer->GetVKBuffer();
@@ -161,7 +161,7 @@ namespace Nebula::Graphics
 
     RenderPass& VulkanRenderPass::BindTextureToSlot(Ref<Texture2D> texture, uint32_t slot)
     {
-        Ref<VulkanTexture2D> vulkanTexture = std::dynamic_pointer_cast<VulkanTexture2D>(texture);
+        Ref<VulkanTexture2D> vulkanTexture = texture.As<VulkanTexture2D>();
         const ResourceBinding textureBinding =
             m_CurrentlyBoundShaderPipeline->GetResourceBinding(ResourceType::Texture);
 
@@ -209,7 +209,7 @@ namespace Nebula::Graphics
 
     RenderPass& VulkanRenderPass::BindVertexBuffer(Ref<VertexBuffer> vertexBuffer)
     {
-        Ref<VulkanVertexBuffer> vulkanVertexBuffer = std::dynamic_pointer_cast<VulkanVertexBuffer>(vertexBuffer);
+        Ref<VulkanVertexBuffer> vulkanVertexBuffer = vertexBuffer.As<VulkanVertexBuffer>();
         vk::Buffer vertexBuffers[] = { vulkanVertexBuffer->GetVKBuffer() };
         vk::DeviceSize offsets[] = { 0 };
         m_CommandBuffer->GetVKCommandBuffer().bindVertexBuffers(0, 1, vertexBuffers, offsets);
@@ -223,7 +223,7 @@ namespace Nebula::Graphics
 
     RenderPass& VulkanRenderPass::DrawIndexedOffset(Ref<IndexBuffer> indexBuffer, uint32_t elementCount, uint32_t indexOffset, uint32_t vertexOffset)
     {
-        Ref<VulkanIndexBuffer> vulkanIndexBuffer = std::dynamic_pointer_cast<VulkanIndexBuffer>(indexBuffer);
+        Ref<VulkanIndexBuffer> vulkanIndexBuffer = indexBuffer.As<VulkanIndexBuffer>();
         m_CommandBuffer->GetVKCommandBuffer().bindIndexBuffer(vulkanIndexBuffer->GetVKBuffer(), 0, GetVulkanIndexType(indexBuffer->GetDataType()));
         m_CommandBuffer->GetVKCommandBuffer().drawIndexed(elementCount == 0 ? indexBuffer->GetCount() : elementCount, 1, indexOffset, vertexOffset, 0);
         return *this;
@@ -249,8 +249,8 @@ namespace Nebula::Graphics
         std::vector<vk::ImageMemoryBarrier2> imageBarriers;
         for (uint32_t colorAttachmentIndex = 0; colorAttachmentIndex < colorAttachmentCount; colorAttachmentIndex++)
         {
-            Ref<VulkanTexture2D> colorAttachment = std::dynamic_pointer_cast<VulkanTexture2D>(m_Framebuffer->GetColorAttachment(colorAttachmentIndex));
-            if (colorAttachment == m_Framebuffer->GetSwapchainColorAttachment())
+            Ref<VulkanTexture2D> colorAttachment = m_Framebuffer->GetColorAttachment(colorAttachmentIndex).As<VulkanTexture2D>();
+            if (colorAttachment == m_Framebuffer->GetSwapchainColorAttachment().As<VulkanTexture2D>())
             {
                 vk::ImageMemoryBarrier2 imagePresentBarrier;
                 imagePresentBarrier.sType = vk::StructureType::eImageMemoryBarrier2;

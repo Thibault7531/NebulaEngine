@@ -98,7 +98,7 @@ namespace Nebula::Graphics
 		UInt32
 	};
 
-	class VertexBuffer
+	class VertexBuffer : public RefCounted
 	{
 	public:
 		virtual ~VertexBuffer() = default;
@@ -109,7 +109,7 @@ namespace Nebula::Graphics
 		virtual void SetLayout(const BufferLayout& layout) = 0;
 	};
 
-	class IndexBuffer
+	class IndexBuffer : public RefCounted
 	{
 	public:
 		virtual ~IndexBuffer() = default;
@@ -124,7 +124,7 @@ namespace Nebula::Graphics
 		//static Ref<IndexBuffer> Create(uint32_t* Indices, uint32_t count);
 	};
 
-	class UniformBuffer
+	class UniformBuffer : public RefCounted
 	{
 	public:
 		virtual ~UniformBuffer() = default;

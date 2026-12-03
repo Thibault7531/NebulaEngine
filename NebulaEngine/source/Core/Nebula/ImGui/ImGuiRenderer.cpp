@@ -202,7 +202,7 @@ namespace Nebula
         }
         if (found)
         {
-            renderer_data.textures[i].reset();
+            renderer_data.textures[i] = nullptr;
             renderer_data.textures.erase(renderer_data.textures.begin() + i);
         }
 

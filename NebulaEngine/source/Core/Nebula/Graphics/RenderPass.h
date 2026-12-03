@@ -55,7 +55,7 @@ namespace Nebula::Graphics
         StencilOperation stencilDepthFailOperation;
     };
 
-    class RenderPass
+    class RenderPass : public RefCounted
     {
     public:
         virtual ~RenderPass() = default;

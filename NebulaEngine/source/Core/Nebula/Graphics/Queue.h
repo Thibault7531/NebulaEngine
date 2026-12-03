@@ -5,7 +5,7 @@
 
 namespace Nebula::Graphics
 {
-    class Queue
+    class Queue : public RefCounted
     {
     public:
         enum class QueueType

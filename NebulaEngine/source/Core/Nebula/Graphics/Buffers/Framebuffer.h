@@ -37,7 +37,7 @@ namespace Nebula::Graphics
         Float
     };
 
-    class Framebuffer
+    class Framebuffer : public RefCounted
     {
     public:
         virtual ~Framebuffer() = default;

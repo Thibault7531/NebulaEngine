@@ -27,7 +27,7 @@ namespace Nebula::Platform
         static std::pair<float, float> GetMousePos();
     };
 
-    class Cursor
+    class Cursor : public RefCounted
     {
     public:
         Cursor(CursorType type);

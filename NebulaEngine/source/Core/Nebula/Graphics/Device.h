@@ -77,7 +77,7 @@ namespace Nebula::Graphics
         }
     };
 
-    class Device
+    class Device : public RefCounted
     {
     public:
         virtual ~Device() = default;

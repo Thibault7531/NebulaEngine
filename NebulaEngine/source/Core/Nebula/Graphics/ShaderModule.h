@@ -48,7 +48,7 @@ namespace Nebula::Graphics
         }
     };
 
-    class ShaderModule
+    class ShaderModule : public RefCounted
     {
     public:
         virtual ~ShaderModule() = default;

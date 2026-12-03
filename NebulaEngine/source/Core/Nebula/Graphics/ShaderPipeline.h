@@ -191,7 +191,7 @@ namespace Nebula::Graphics
         bool operator==(const PipelineSpecification&) const = default;
     };
 
-    class ShaderPipeline
+    class ShaderPipeline : public RefCounted
     {
     public:
         virtual ~ShaderPipeline() = default;
