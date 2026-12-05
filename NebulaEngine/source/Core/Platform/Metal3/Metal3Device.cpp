@@ -25,13 +25,13 @@ namespace Nebula::Graphics
 
     void Metal3Device::SetSurfaceDevice(Ref<Surface> surface)
     {
-        Ref<Metal3Queue> queue = std::dynamic_pointer_cast<Metal3Queue>(m_GraphicsQueue);
+        Ref<Metal3Queue> queue = m_GraphicsQueue.As<Metal3Queue>();
         surface->SetDevice(nullptr, m_Device, queue->GetMetalCommandQueue());
     }
 
     void Metal3Device::WaitIdle()
     {
-        Ref<Metal3Queue> queue = std::dynamic_pointer_cast<Metal3Queue>(m_GraphicsQueue);
+        Ref<Metal3Queue> queue = m_GraphicsQueue.As<Metal3Queue>();
         MTL::CommandQueue* commandQueue = queue->GetMetalCommandQueue();
         MTL::CommandBuffer* commandBuffer = commandQueue->commandBuffer();
         commandBuffer->commit();

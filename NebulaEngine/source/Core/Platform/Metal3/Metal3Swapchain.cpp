@@ -9,6 +9,8 @@ namespace Nebula::Graphics
     Metal3Swapchain::Metal3Swapchain(Device* device, Ref<Surface> surface, VSyncMode vsyncMode, const FramebufferSpecification& framebufferSpec, uint32_t swapchainTextureIndex)
         : m_Device{static_cast<Metal3Device*>(device)}, m_Surface{surface}, m_VSyncMode{vsyncMode}, m_FramebufferSpec{framebufferSpec}, m_SwapchainTextureIndex{swapchainTextureIndex}
     {
+        CheckFormatCompatibility();
+        
         surface->SetDevice(nullptr, m_Device->GetMetalDevice(), nullptr);
         m_MetalLayer = static_cast<CA::MetalLayer*>(surface->GetSurface());
         m_MetalLayer->setDisplaySyncEnabled(vsyncMode == VSyncMode::On || vsyncMode == VSyncMode::Adaptive);
@@ -50,14 +52,14 @@ namespace Nebula::Graphics
         m_MetalDrawables[m_CurrentFrameIndex] = m_MetalLayer->nextDrawable();
         MTL::Texture* texture = m_MetalDrawables[m_CurrentFrameIndex]->texture();
         Ref<Metal3Texture2D> nbTexture = CreateRef<Metal3Texture2D>(m_Device->GetMetalDevice(), texture->width(), texture->height(), texture, m_FramebufferSpec.AttachmentSpec.Attachments[m_SwapchainTextureIndex]);
-        m_Framebuffers[m_CurrentFrameIndex] = std::dynamic_pointer_cast<Metal3Framebuffer>(m_Device->CreateFramebufferForSwapchain(m_FramebufferSpec, m_SwapchainTextureIndex, nbTexture));
+        m_Framebuffers[m_CurrentFrameIndex] = m_Device->CreateFramebufferForSwapchain(m_FramebufferSpec, m_SwapchainTextureIndex, nbTexture).As<Metal3Framebuffer>();
 
         m_InFlightFences[m_CurrentFrameIndex]->setSignaledValue(0);
     }
 
     void Metal3Swapchain::Present()
     {
-        Ref<Metal3Queue> queue = std::dynamic_pointer_cast<Metal3Queue>(m_Device->GetGraphicsQueue());
+        Ref<Metal3Queue> queue = m_Device->GetGraphicsQueue().As<Metal3Queue>();
         MTL::CommandBuffer* commandBuffer = queue->GetMetalCommandQueue()->commandBuffer();
         commandBuffer->encodeWait(queue->GetTimelineEvent(), queue->GetLastSyncPoint().Value);
 
@@ -66,5 +68,12 @@ namespace Nebula::Graphics
         commandBuffer->commit();
 
         m_CurrentFrameIndex = (m_CurrentFrameIndex + 1) % m_FramesInFlight;
+    }
+
+    void Metal3Swapchain::CheckFormatCompatibility() {
+        for (auto& format : m_FramebufferSpec.AttachmentSpec.Attachments) {
+            if (format.InternalFormat == Texture::InternalFormat::Depth24Stencil8 && !m_Device->GetMetalDevice()->isDepth24Stencil8PixelFormatSupported())
+                format.InternalFormat = Texture::InternalFormat::Depth32Stencil8;
+        }
     }
 }

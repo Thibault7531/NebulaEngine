@@ -127,7 +127,7 @@ namespace Nebula
     void EngineSettingsManager::LoadDefaultGraphicsAPI()
     {
 #ifdef NB_PLATFORM_MACOS
-        s_Settings.GraphicsAPI = Platform::GraphicsAPI::Metal;
+        s_Settings.GraphicsAPI = Platform::GraphicsAPI::Metal3;
 #else
         s_Settings.GraphicsAPI = Platform::GraphicsAPI::Vulkan;
 #endif

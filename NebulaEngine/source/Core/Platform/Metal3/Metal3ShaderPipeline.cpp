@@ -17,7 +17,7 @@ namespace Nebula::Graphics
             {
             case ShaderStage::Vertex:
                 {
-                    vertexShader = std::dynamic_pointer_cast<Metal3ShaderModule>(stage.Module);
+                    vertexShader = stage.Module.As<Metal3ShaderModule>();
                     name = vertexShader->GetName();
                     MTL::Function* function = vertexShader->GetMTLLibrary()->newFunction(NS::String::string(stage.EntryPoint.c_str(), NS::ASCIIStringEncoding));
                     renderPipelineDescriptor->setLabel(NS::String::string(name.c_str(), NS::ASCIIStringEncoding));
@@ -27,7 +27,7 @@ namespace Nebula::Graphics
 
             case ShaderStage::Fragment:
                 {
-                    Ref<Metal3ShaderModule> shaderModule = std::dynamic_pointer_cast<Metal3ShaderModule>(stage.Module);
+                    Ref<Metal3ShaderModule> shaderModule = stage.Module.As<Metal3ShaderModule>();
                     name = shaderModule->GetName();
                     MTL::Function* function = shaderModule->GetMTLLibrary()->newFunction(NS::String::string(stage.EntryPoint.c_str(), NS::ASCIIStringEncoding));
                     renderPipelineDescriptor->setLabel(NS::String::string(name.c_str(), NS::ASCIIStringEncoding));
@@ -99,7 +99,7 @@ namespace Nebula::Graphics
     {
         for (const auto& stage : m_Specification.stages)
         {
-            Ref<Metal3ShaderModule> shaderModule = std::dynamic_pointer_cast<Metal3ShaderModule>(stage.Module);
+            Ref<Metal3ShaderModule> shaderModule = stage.Module.As<Metal3ShaderModule>();
             ShaderReflectionLayout layout = shaderModule->GetLayout();
             if (layout.ResourceIndex.find(uniformBlockName) != layout.ResourceIndex.end())
             {
@@ -114,7 +114,7 @@ namespace Nebula::Graphics
         uint32_t binding = 0;
         for (const auto& stage : m_Specification.stages)
         {
-            Ref<Metal3ShaderModule> shaderModule = std::dynamic_pointer_cast<Metal3ShaderModule>(stage.Module);
+            Ref<Metal3ShaderModule> shaderModule = stage.Module.As<Metal3ShaderModule>();
             ShaderReflectionLayout layout = shaderModule->GetLayout();
             if (layout.ResourceIndex.find(uniformBlockName) != layout.ResourceIndex.end())
             {
@@ -131,7 +131,7 @@ namespace Nebula::Graphics
         uint32_t set = 0;
         for (const auto& stage : m_Specification.stages)
         {
-            Ref<Metal3ShaderModule> shaderModule = std::dynamic_pointer_cast<Metal3ShaderModule>(stage.Module);
+            Ref<Metal3ShaderModule> shaderModule = stage.Module.As<Metal3ShaderModule>();
             ShaderReflectionLayout layout = shaderModule->GetLayout();
             if (layout.ResourceIndex.find(uniformBlockName) != layout.ResourceIndex.end())
             {
@@ -148,7 +148,7 @@ namespace Nebula::Graphics
         ResourceBinding resourceBinding{};
         for (const auto& stage : m_Specification.stages)
         {
-            Ref<Metal3ShaderModule> shaderModule = std::dynamic_pointer_cast<Metal3ShaderModule>(stage.Module);
+            Ref<Metal3ShaderModule> shaderModule = stage.Module.As<Metal3ShaderModule>();
             ShaderReflectionLayout layout = shaderModule->GetLayout();
             if (layout.ResourceIndex.find(uniformBlockName) != layout.ResourceIndex.end())
             {
@@ -166,7 +166,7 @@ namespace Nebula::Graphics
         {
             if (stage.ShaderStage == ShaderStage::Vertex)
             {
-                Ref<Metal3ShaderModule> shaderModule = std::dynamic_pointer_cast<Metal3ShaderModule>(stage.Module);
+                Ref<Metal3ShaderModule> shaderModule = stage.Module.As<Metal3ShaderModule>();
                 location = shaderModule->GetVertexInputLocation();
                 return location;
             }

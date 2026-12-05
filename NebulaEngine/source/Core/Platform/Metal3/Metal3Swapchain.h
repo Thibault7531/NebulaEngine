@@ -27,6 +27,9 @@ namespace Nebula::Graphics
         virtual uint32_t GetCurrentFrameIndex() const override { return m_CurrentFrameIndex; }
 
     private:
+        void CheckFormatCompatibility();
+
+    private:
         Metal3Device* m_Device;
         Ref<Surface> m_Surface;
         VSyncMode m_VSyncMode;

@@ -37,7 +37,7 @@ namespace Nebula::Graphics
 
         waitCommandBuffer->commit();
 
-        Ref<Metal3CommandBuffer> metalCommandBuffer = std::dynamic_pointer_cast<Metal3CommandBuffer>(commandBuffer);
+        Ref<Metal3CommandBuffer> metalCommandBuffer = commandBuffer.As<Metal3CommandBuffer>();
         metalCommandBuffer->GetMetalCommandBuffer()->encodeSignalEvent(m_TimelineEvent, m_LastSyncPoint.Value + 1);
         metalCommandBuffer->GetMetalCommandBuffer()->commit();
         m_LastCommandBuffer = metalCommandBuffer->GetMetalCommandBuffer();

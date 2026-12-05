@@ -1,8 +1,12 @@
 #pragma once
 
 #include <atomic>
-#include <utility>
+#include <concepts>
+#include <cstddef>
+#include <cstdint>
 #include <functional>
+#include <type_traits>
+#include <utility>
 
 namespace Nebula
 {
@@ -11,7 +15,7 @@ namespace Nebula
     public:
         virtual ~RefCounted() = default;
 
-        uint32_t GetRefCount() const { return m_RefCount.load(std::memory_order::relaxed); }
+        uint32_t GetRefCount() const { return m_RefCount.load(std::memory_order_relaxed); }
 
     protected:
         template <typename T> friend class Ref;
@@ -55,7 +59,7 @@ namespace Nebula
         Ref(Ref&& other) noexcept
             : m_Ptr(std::exchange(other.m_Ptr, nullptr)) {}
 
-        template <typename U> requires std::convertible_to<U*, T*>
+        template <typename U, typename = std::enable_if_t<std::is_convertible_v<U*, T*>>>
         Ref(const Ref<U>& other)
             : m_Ptr{other.get()}
         {
@@ -106,7 +110,7 @@ namespace Nebula
         {
             if (!m_Ptr) return nullptr;
 
-            if constexpr (std::derived_from<T, To>)
+            if constexpr (std::is_base_of_v<To, T>)
             {
                 return Ref<To>(m_Ptr);
             }
@@ -121,7 +125,7 @@ namespace Nebula
         {
             if (!m_Ptr) return nullptr;
 
-            if constexpr (std::derived_from<T, To>)
+            if constexpr (std::is_base_of_v<To, T>)
             {
                 return Ref<To>(m_Ptr);
             }

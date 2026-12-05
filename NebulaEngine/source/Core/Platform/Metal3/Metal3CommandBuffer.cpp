@@ -24,6 +24,6 @@ namespace Nebula::Graphics
 
     Ref<RenderPass> Metal3CommandBuffer::CreateRenderPass(Ref<Framebuffer> framebuffer, bool clear)
     {
-        return CreateRef<Metal3RenderPass>(m_Device, m_CommandBuffer, std::dynamic_pointer_cast<Metal3Framebuffer>(framebuffer), clear);
+        return CreateRef<Metal3RenderPass>(m_Device, m_CommandBuffer, framebuffer.As<Metal3Framebuffer>(), clear);
     }
 }
