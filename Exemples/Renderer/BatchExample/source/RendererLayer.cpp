@@ -3,6 +3,7 @@
 #include <random>
 
 #include "Nebula/CoreSystems/Application/EngineSettings.h"
+#include "Nebula/CoreSystems/Asset/AssetManager.h"
 #include "Nebula/Debug/ImGuiDebugWindow.h"
 
 RendererLayer::RendererLayer()
@@ -12,16 +13,21 @@ RendererLayer::RendererLayer()
 
 void RendererLayer::OnAttach()
 {
-    m_Dirt = m_Device->CreateTexture2D(Nebula::Platform::Files::GetResourcesPath() / "assets/BatchRendererExample/textures/dirt.png", {Nebula::Graphics::Texture::InternalFormat::RGBA8, Nebula::Graphics::Texture::FilterType::Linear, Nebula::Graphics::Texture::FilterType::Nearest});
-    m_Grass = m_Device->CreateTexture2D(Nebula::Platform::Files::GetResourcesPath() / "assets/BatchRendererExample/textures/grass_block_side.png", {Nebula::Graphics::Texture::InternalFormat::RGBA8, Nebula::Graphics::Texture::FilterType::Linear, Nebula::Graphics::Texture::FilterType::Nearest});
-    m_Stone = m_Device->CreateTexture2D(Nebula::Platform::Files::GetResourcesPath() / "assets/BatchRendererExample/textures/stone.png", {Nebula::Graphics::Texture::InternalFormat::RGBA8, Nebula::Graphics::Texture::FilterType::Linear, Nebula::Graphics::Texture::FilterType::Nearest});
-    m_Craft = m_Device->CreateTexture2D(Nebula::Platform::Files::GetResourcesPath() / "assets/BatchRendererExample/textures/crafting_table_front.png", {Nebula::Graphics::Texture::InternalFormat::RGBA8, Nebula::Graphics::Texture::FilterType::Linear, Nebula::Graphics::Texture::FilterType::Nearest});
-    m_Deepslate = m_Device->CreateTexture2D(Nebula::Platform::Files::GetResourcesPath() / "assets/BatchRendererExample/textures/deepslate.png", {Nebula::Graphics::Texture::InternalFormat::RGBA8, Nebula::Graphics::Texture::FilterType::Linear, Nebula::Graphics::Texture::FilterType::Nearest});
-    m_Bedrock = m_Device->CreateTexture2D(Nebula::Platform::Files::GetResourcesPath() /"assets/BatchRendererExample/textures/bedrock.png", {Nebula::Graphics::Texture::InternalFormat::RGBA8, Nebula::Graphics::Texture::FilterType::Linear, Nebula::Graphics::Texture::FilterType::Nearest});
-    m_Diamond = m_Device->CreateTexture2D(Nebula::Platform::Files::GetResourcesPath() / "assets/BatchRendererExample/textures/diamond_ore.png", {Nebula::Graphics::Texture::InternalFormat::RGBA8, Nebula::Graphics::Texture::FilterType::Linear, Nebula::Graphics::Texture::FilterType::Nearest});
-    m_Iron = m_Device->CreateTexture2D(Nebula::Platform::Files::GetResourcesPath() / "assets/BatchRendererExample/textures/iron_ore.png", {Nebula::Graphics::Texture::InternalFormat::RGBA8, Nebula::Graphics::Texture::FilterType::Linear, Nebula::Graphics::Texture::FilterType::Nearest});
-    m_Coal = m_Device->CreateTexture2D(Nebula::Platform::Files::GetResourcesPath() / "assets/BatchRendererExample/textures/coal_ore.png", {Nebula::Graphics::Texture::InternalFormat::RGBA8, Nebula::Graphics::Texture::FilterType::Linear, Nebula::Graphics::Texture::FilterType::Nearest});
-    m_Rainbow = m_Device->CreateTexture2D(Nebula::Platform::Files::GetResourcesPath() / "assets/BatchRendererExample/textures/furnace_front.png", {Nebula::Graphics::Texture::InternalFormat::RGBA8, Nebula::Graphics::Texture::FilterType::Linear, Nebula::Graphics::Texture::FilterType::Nearest});
+    Nebula::Graphics::Texture::TextureSpecification spec;
+    spec.InternalFormat = Nebula::Graphics::Texture::InternalFormat::RGBA8;
+    spec.MinFilter = Nebula::Graphics::Texture::FilterType::Linear;
+    spec.MagFilter = Nebula::Graphics::Texture::FilterType::Nearest;
+
+    m_Dirt = Nebula::AssetManager::Get().GetAsset<Nebula::Graphics::Texture2D>("BatchRendererExample://textures/dirt.png", &spec);
+    m_Grass = Nebula::AssetManager::Get().GetAsset<Nebula::Graphics::Texture2D>("BatchRendererExample://textures/grass_block_side.png", &spec);
+    m_Stone = Nebula::AssetManager::Get().GetAsset<Nebula::Graphics::Texture2D>("BatchRendererExample://textures/stone.png", &spec);
+    m_Craft = Nebula::AssetManager::Get().GetAsset<Nebula::Graphics::Texture2D>("BatchRendererExample://textures/crafting_table_front.png", &spec);
+    m_Deepslate = Nebula::AssetManager::Get().GetAsset<Nebula::Graphics::Texture2D>("BatchRendererExample://textures/deepslate.png", &spec);
+    m_Bedrock = Nebula::AssetManager::Get().GetAsset<Nebula::Graphics::Texture2D>("BatchRendererExample://textures/bedrock.png", &spec);
+    m_Diamond = Nebula::AssetManager::Get().GetAsset<Nebula::Graphics::Texture2D>("BatchRendererExample://textures/diamond_ore.png", &spec);
+    m_Iron = Nebula::AssetManager::Get().GetAsset<Nebula::Graphics::Texture2D>("BatchRendererExample://textures/iron_ore.png", &spec);
+    m_Coal = Nebula::AssetManager::Get().GetAsset<Nebula::Graphics::Texture2D>("BatchRendererExample://textures/coal_ore.png", &spec);
+    m_Rainbow = Nebula::AssetManager::Get().GetAsset<Nebula::Graphics::Texture2D>("BatchRendererExample://textures/furnace_front.png", &spec);
 
     std::random_device rd;
     std::mt19937 mt(rd());

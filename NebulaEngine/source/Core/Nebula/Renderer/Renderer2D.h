@@ -18,7 +18,7 @@ namespace Nebula
             glm::vec3 position = glm::vec3(0.0f);
             float rotation = 0.0f;
             glm::vec2 size = { 1.0f, 1.0f };
-            Ref<Graphics::Texture2D> texture = nullptr;
+            AssetRef<Graphics::Texture2D> texture = nullptr;
             glm::vec4 color = { 1.0f, 1.0f, 1.0f, 1.0f };
             float tilingFactor = 1.0f;
             int32_t entityID = -1;
@@ -26,7 +26,7 @@ namespace Nebula
         struct QuadPropertiesAdvanced
         {
             glm::mat4 transform = glm::mat4(1.0f);
-            Ref<Graphics::Texture2D> texture = nullptr;
+            AssetRef<Graphics::Texture2D> texture = nullptr;
             glm::vec4 color = { 1.0f, 1.0f, 1.0f, 1.0f };
             float tilingFactor = 1.0f;
             int32_t entityID = -1;
@@ -48,7 +48,7 @@ namespace Nebula
         static void DrawQuad(const QuadProperties& properties);
         static void DrawQuad(const QuadPropertiesAdvanced& properties);
 
-        static Ref<Graphics::Texture2D> GetWhiteTexture();
+        static AssetRef<Graphics::Texture2D> GetWhiteTexture();
 
         struct Statistics
         {

@@ -63,10 +63,10 @@ namespace Nebula {
         bool m_ShowImGuiDemoWindow = false;
 
 
-        Ref<Graphics::Texture2D> m_CloseIcon;
-        Ref<Graphics::Texture2D> m_MaximizeIcon;
-        Ref<Graphics::Texture2D> m_RestoreIcon;
-        Ref<Graphics::Texture2D> m_MinimizeIcon;
+        AssetRef<Graphics::Texture2D> m_CloseIcon;
+        AssetRef<Graphics::Texture2D> m_MaximizeIcon;
+        AssetRef<Graphics::Texture2D> m_RestoreIcon;
+        AssetRef<Graphics::Texture2D> m_MinimizeIcon;
     };
 
 }

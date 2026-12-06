@@ -70,7 +70,7 @@ namespace Nebula::Graphics
 
         virtual RenderPass& SetShaderPipeline(Ref<ShaderPipeline> pipeline) = 0;
         virtual RenderPass& SetUniformBlock(const std::string& blockName, Ref<UniformBuffer> buffer, uint32_t instanceIndex = 0) = 0;
-        virtual RenderPass& BindTextureToSlot(Ref<Texture2D> texture, uint32_t slot = 0) = 0;
+        virtual RenderPass& BindTextureToSlot(AssetRef<Texture2D> texture, uint32_t slot = 0) = 0;
         virtual RenderPass& BindTextureToSlot(Texture2D* texture, uint32_t slot = 0) = 0;
 
         virtual RenderPass& BindVertexBuffer(Ref<VertexBuffer> vertexBuffer) = 0;

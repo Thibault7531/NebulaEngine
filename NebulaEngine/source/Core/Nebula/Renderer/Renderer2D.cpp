@@ -35,7 +35,7 @@ namespace Nebula
         Ref<Graphics::VertexBuffer> QuadVertexBuffer;
         Ref<Graphics::ShaderPipeline> QuadShader;
         Ref<Graphics::UniformBuffer> QuadUniformBuffer;
-        Ref<Graphics::Texture2D> WhiteTexture;
+        AssetRef<Graphics::Texture2D> WhiteTexture;
 
         std::vector<Ref<Graphics::CommandBuffer>> CommandBuffers;
         Ref<Graphics::RenderPass> RenderPass;
@@ -44,7 +44,7 @@ namespace Nebula
         QuadVertex* QuadVertexBufferBase = nullptr;
         QuadVertex* QuadVertexBufferPtr = nullptr;
 
-        std::array<Ref<Graphics::Texture2D>, MaxTextureSlots> TextureSlots;
+        std::array<AssetRef<Graphics::Texture2D>, MaxTextureSlots> TextureSlots;
         uint32_t TextureSlotIndex = 1;
 
         Renderer2D::Statistics Stats;
@@ -443,7 +443,7 @@ namespace Nebula
         s_Data.Stats.QuadCount++;
     }
 
-    Ref<Graphics::Texture2D> Renderer2D::GetWhiteTexture()
+    AssetRef<Graphics::Texture2D> Renderer2D::GetWhiteTexture()
     {
         return s_Data.WhiteTexture;
     }

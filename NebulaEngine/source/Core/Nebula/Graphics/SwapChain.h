@@ -1,18 +1,10 @@
 #pragma once
 
+#include "Enums.h"
 #include "Buffers/Framebuffer.h"
-#include "Nebula/CoreSystems/Core/Core.h"
 
 namespace Nebula::Graphics
 {
-    enum class VSyncMode
-    {
-        Off,
-        On,
-        Adaptive,
-        Inherit
-    };
-
     class SwapChain : public RefCounted
     {
     public:

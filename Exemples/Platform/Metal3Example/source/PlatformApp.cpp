@@ -51,6 +51,8 @@ int main()
     MTL::Device* metalDevice = MTL::CreateSystemDefaultDevice();
     MTL::CommandQueue* commandQueue = metalDevice->newCommandQueue();
     metalContext->SetDevice(nullptr, metalDevice, commandQueue);
+    
+    CA::MetalLayer* metalLayer = static_cast<CA::MetalLayer*>(metalContext->GetSurface());
 
     Vertex vertices[3] = {
         {.Position = {-0.5f, -0.5f, 0.f}, .Color = {1.f, 0.f, 0.f}},
@@ -93,20 +95,12 @@ int main()
 
     renderPipelineDescriptor->release();
 
-    MTL::TextureDescriptor* textureDescriptor = MTL::TextureDescriptor::alloc()->init();
-    textureDescriptor->setPixelFormat(MTL::PixelFormatRGBA8Unorm);
-    textureDescriptor->setWidth(window->GetClientSize().first);
-    textureDescriptor->setHeight(window->GetClientSize().second);
-    textureDescriptor->setUsage(MTL::TextureUsageRenderTarget | MTL::TextureUsagePixelFormatView);
-
-    MTL::Texture* texture = metalDevice->newTexture(textureDescriptor);
-    textureDescriptor->release();
-
     while (s_Running)
     {
         NS::AutoreleasePool* pool = NS::AutoreleasePool::alloc()->init();
-
-        metalContext->NewFrame();
+        
+        CA::MetalDrawable* metalDrawable = metalLayer->nextDrawable();
+        MTL::Texture* texture = metalDrawable->texture();
 
         MTL::CommandBuffer* commandBuffer = commandQueue->commandBuffer();
 
@@ -125,12 +119,12 @@ int main()
         renderCommandEncoder->drawPrimitives(typeTriangle, vertexStart, vertexCount);
         renderCommandEncoder->endEncoding();
 
+        commandBuffer->presentDrawable(metalDrawable);
         commandBuffer->commit();
         commandBuffer->waitUntilCompleted();
 
         renderPassDescriptor->release();
 
-        window->Present(texture);
         window->OnUpdate();
         
         pool->release();

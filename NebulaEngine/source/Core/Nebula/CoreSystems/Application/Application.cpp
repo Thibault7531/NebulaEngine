@@ -1,6 +1,8 @@
 #include "Application.h"
 
 #include "EngineSettings.h"
+#include "../Asset/AssetManager.h"
+#include "../Asset/VFS.h"
 #include "Nebula/CoreSystems/Core/Timestep.h"
 #include "Nebula/Graphics/Core/RendererAPI.h"
 #include "Nebula/Renderer/SceneRenderer.h"
@@ -39,6 +41,8 @@ namespace Nebula
 		Graphics::RendererAPI::Init(api);
 
 		m_Device = Graphics::Device::CreateDefaultDevice();
+		VFS::Mount("NebulaEngine://", Platform::Files::GetResourcesPath() / "assets" / "NebulaEngine");
+		AssetManager::Get().SetDevice(m_Device);
 		m_Swapchain = m_Device->CreateSwapchain(m_MainWindow->GetSurface(), Graphics::VSyncMode::Inherit, {m_MainWindow->GetClientSize().first, m_MainWindow->GetClientSize().second}, 0);
 		SceneRenderer::Init();
 		Renderer2D::Init();
@@ -139,6 +143,7 @@ namespace Nebula
 #endif
 
 			Render();
+
 #ifdef NB_PLATFORM_MACOS
 			pool->release();
 #endif
@@ -150,6 +155,7 @@ namespace Nebula
 	void Application::Render()
 	{
 		m_Swapchain->NewFrame();
+		AssetManager::Get().ProcessDeferredAssetDeletions();
 
 		Timestep timestep = m_FrameProfiler.GetFrameTime();
 

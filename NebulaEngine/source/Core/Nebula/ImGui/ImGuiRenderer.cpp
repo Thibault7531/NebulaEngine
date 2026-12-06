@@ -173,7 +173,7 @@ namespace Nebula
 
         IM_ASSERT(textureData.Format == ImTextureFormat_RGBA32);
 
-        Ref<Graphics::Texture2D> texture = renderer_data.device->CreateTexture2D(textureData.Width, textureData.Height, {});
+        AssetRef<Graphics::Texture2D> texture = renderer_data.device->CreateTexture2D(textureData.Width, textureData.Height, {});
         renderer_data.textures.push_back(texture);
         texture->SetData(textureData.Pixels, textureData.Width * textureData.Height * textureData.BytesPerPixel, Graphics::Texture::DataFormat::RGBA);
 

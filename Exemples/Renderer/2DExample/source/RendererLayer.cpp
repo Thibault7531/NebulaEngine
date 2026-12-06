@@ -2,6 +2,7 @@
 
 #include "gtc/type_ptr.hpp"
 #include "Nebula/CoreSystems/Application/EngineSettings.h"
+#include "Nebula/CoreSystems/Asset/AssetManager.h"
 #include "Nebula/Debug/ImGuiDebugWindow.h"
 
 RendererLayer::RendererLayer()
@@ -18,7 +19,7 @@ void RendererLayer::OnAttach()
     m_RendererUBO = m_Device->CreateUniformBuffer({
         { Nebula::Graphics::ShaderDataType::Matrix4, "u_ViewProjection" },
         { Nebula::Graphics::ShaderDataType::Matrix4, "u_Transform" }
-    }, 6);
+    }, 7);
 
     float vertices[5 * 4] = {
         -0.5f, -0.5f, 0.0f, 0.0f, 0.0f,
@@ -77,8 +78,13 @@ void RendererLayer::OnAttach()
     };
     m_TextureShader = m_Device->CreateShaderPipeline(vertexLayout, textureShaderSpec);
 
-    m_Texture = m_Device->CreateTexture2D(Nebula::Platform::Files::GetResourcesPath() / "assets/Renderer2DExample/textures/crafting_table_front.png", {Nebula::Graphics::Texture::InternalFormat::RGBA8, Nebula::Graphics::Texture::FilterType::Nearest});
-    m_Glass = m_Device->CreateTexture2D(Nebula::Platform::Files::GetResourcesPath() / "assets/Renderer2DExample/textures/glass.png", {Nebula::Graphics::Texture::InternalFormat::RGBA8, Nebula::Graphics::Texture::FilterType::Nearest});
+    Nebula::Graphics::Texture::TextureSpecification textureSpec;
+    textureSpec.InternalFormat = Nebula::Graphics::Texture::InternalFormat::RGBA8;
+    textureSpec.MinFilter = Nebula::Graphics::Texture::FilterType::Nearest;
+    textureSpec.MagFilter = Nebula::Graphics::Texture::FilterType::Nearest;
+    m_Texture = Nebula::AssetManager::Get().GetAsset<Nebula::Graphics::Texture2D>("Renderer2DExample://textures/crafting_table_front.png", &textureSpec);
+    m_Glass = Nebula::AssetManager::Get().GetAsset<Nebula::Graphics::Texture2D>("Renderer2DExample://textures/glass.png", &textureSpec);
+    m_Error = Nebula::AssetManager::Get().GetAsset<Nebula::Graphics::Texture2D>("Renderer2DExample://textures/glas.png", &textureSpec);
 
     uint32_t maxFramesInFlight = Nebula::Application::Get().GetMainWindowSwapchain()->GetMaxFramesInFlight();
     for (uint32_t i = 0; i < maxFramesInFlight; i++) {
@@ -144,6 +150,13 @@ void RendererLayer::OnUpdate(Nebula::Timestep ts)
     renderPass->SetShaderPipeline(m_TextureShader)
         .SetUniformBlock("RendererUBO", m_RendererUBO, 5)
         .BindTextureToSlot(m_Glass)
+        .DrawArrayIndexed(m_VAO);
+
+    m_RendererUBO->SetData(6, "u_Transform", glm::value_ptr(glm::translate(glm::mat4(1.0f), glm::vec3(-1.5f, 0.0f, 0.0f))));
+
+    renderPass->SetShaderPipeline(m_TextureShader)
+        .SetUniformBlock("RendererUBO", m_RendererUBO, 6)
+        .BindTextureToSlot(m_Error)
         .DrawArrayIndexed(m_VAO);
 
     renderPass->EndRenderPass();

@@ -1,12 +1,18 @@
 #pragma once
 
 #include "../Core/Timestep.h"
-#include "Nebula/Graphics/SwapChain.h"
+#include "Nebula/Graphics/Enums.h"
+
 #include "Platform/Nebula/CoreSystems/Core/PlatformUtils.h"
 #include "Platform/Nebula/CoreSystems/Graphics/GraphicsAPI.h"
 
 namespace Nebula
 {
+    namespace Graphics
+    {
+        enum class VSyncMode;
+    }
+
     static const std::filesystem::path ENGINE_SETTINGS_PATH = Platform::Files::GetUserDataPath() / "EngineSettings.yaml";
 
     struct EngineSettings

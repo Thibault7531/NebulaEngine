@@ -27,8 +27,8 @@ private:
     Nebula::Graphics::ShaderModuleLibrary m_ShaderLibrary;
     Nebula::Ref<Nebula::Graphics::ShaderPipeline> m_TextureShader;
     Nebula::Ref<Nebula::Graphics::ShaderPipeline> m_ModelShader;
-    Nebula::Ref<Nebula::Graphics::Texture2D> m_Texture;
-    Nebula::Ref<Nebula::Graphics::Texture2D> m_Glass;
+    Nebula::AssetRef<Nebula::Graphics::Texture2D> m_Texture;
+    Nebula::AssetRef<Nebula::Graphics::Texture2D> m_Glass;
 
     std::vector<Nebula::Ref<Nebula::Graphics::CommandBuffer>> m_CommandBuffers;
 

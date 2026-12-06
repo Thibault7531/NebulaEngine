@@ -23,20 +23,20 @@ private:
 
     Nebula::Ref<Nebula::Graphics::Device> m_Device;
 
-    Nebula::Ref<Nebula::Graphics::Texture2D> m_Stone;
-    Nebula::Ref<Nebula::Graphics::Texture2D> m_Dirt;
-    Nebula::Ref<Nebula::Graphics::Texture2D> m_Grass;
-    Nebula::Ref<Nebula::Graphics::Texture2D> m_Craft;
-    Nebula::Ref<Nebula::Graphics::Texture2D> m_Deepslate;
-    Nebula::Ref<Nebula::Graphics::Texture2D> m_Bedrock;
-    Nebula::Ref<Nebula::Graphics::Texture2D> m_Diamond;
-    Nebula::Ref<Nebula::Graphics::Texture2D> m_Iron;
-    Nebula::Ref<Nebula::Graphics::Texture2D> m_Coal;
-    Nebula::Ref<Nebula::Graphics::Texture2D> m_Rainbow;
+    Nebula::AssetRef<Nebula::Graphics::Texture2D> m_Stone;
+    Nebula::AssetRef<Nebula::Graphics::Texture2D> m_Dirt;
+    Nebula::AssetRef<Nebula::Graphics::Texture2D> m_Grass;
+    Nebula::AssetRef<Nebula::Graphics::Texture2D> m_Craft;
+    Nebula::AssetRef<Nebula::Graphics::Texture2D> m_Deepslate;
+    Nebula::AssetRef<Nebula::Graphics::Texture2D> m_Bedrock;
+    Nebula::AssetRef<Nebula::Graphics::Texture2D> m_Diamond;
+    Nebula::AssetRef<Nebula::Graphics::Texture2D> m_Iron;
+    Nebula::AssetRef<Nebula::Graphics::Texture2D> m_Coal;
+    Nebula::AssetRef<Nebula::Graphics::Texture2D> m_Rainbow;
 
     std::vector<Nebula::Ref<Nebula::Graphics::CommandBuffer>> m_CommandBuffers;
 
-    std::array<std::array<Nebula::Ref<Nebula::Graphics::Texture2D>, 32>, 32> m_World;
+    std::array<std::array<Nebula::AssetRef<Nebula::Graphics::Texture2D>, 32>, 32> m_World;
 
     struct ProfileResult
     {

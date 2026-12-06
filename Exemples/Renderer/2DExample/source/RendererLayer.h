@@ -28,7 +28,7 @@ private:
     Nebula::Ref<Nebula::Graphics::UniformBuffer> m_RendererUBO;
     Nebula::Ref<Nebula::Graphics::UniformBuffer> m_ColorUBO;
 
-    Nebula::Ref<Nebula::Graphics::Texture2D> m_Texture, m_Glass;
+    Nebula::AssetRef<Nebula::Graphics::Texture2D> m_Texture, m_Glass, m_Error;
 
     std::vector<Nebula::Ref<Nebula::Graphics::CommandBuffer>> m_CommandBuffers;
 

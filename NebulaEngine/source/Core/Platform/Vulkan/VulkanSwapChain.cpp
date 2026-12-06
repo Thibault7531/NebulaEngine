@@ -165,7 +165,7 @@ namespace Nebula::Graphics
         m_Frames = std::vector<VulkanFrame>(swapchainImages.size());
         for (uint32_t index = 0; index < swapchainImages.size(); index++)
         {
-            Ref<Texture2D> texture = CreateRef<VulkanTexture2D>(m_Device, swapchainExtent.width, swapchainExtent.height, swapchainImages[index], m_FramebufferSpec.AttachmentSpec.Attachments[m_SwapchainTextureIndex]);
+            AssetRef<Texture2D> texture = CreateAssetRef<VulkanTexture2D>(m_Device, swapchainExtent.width, swapchainExtent.height, swapchainImages[index], m_FramebufferSpec.AttachmentSpec.Attachments[m_SwapchainTextureIndex]);
             m_Frames[index].Framebuffer = m_Device->CreateFramebufferForSwapchain(m_FramebufferSpec, m_SwapchainTextureIndex, texture);
             m_Frames[index].RenderCompleteSemaphore = m_Device->GetVKLogicalDevice().createSemaphore(semaphoreCreateInfo);
         }

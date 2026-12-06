@@ -2,6 +2,7 @@
 
 #include "gtc/type_ptr.hpp"
 #include "Nebula/CoreSystems/Application/EngineSettings.h"
+#include "Nebula/CoreSystems/Asset/AssetManager.h"
 #include "Nebula/Debug/ImGuiDebugWindow.h"
 
 RendererLayer::RendererLayer()
@@ -114,8 +115,13 @@ void RendererLayer::OnAttach()
 	};
 	m_ModelShader = m_Device->CreateShaderPipeline(modelVertexLayout, modelPipelineSpec);
 
-	m_Texture = m_Device->CreateTexture2D(Nebula::Platform::Files::GetResourcesPath() / "assets/3DRendererExample/textures/crafting_table_front.png", {Nebula::Graphics::Texture::InternalFormat::RGBA8, Nebula::Graphics::Texture::FilterType::Nearest});
-	m_Glass = m_Device->CreateTexture2D(Nebula::Platform::Files::GetResourcesPath() / "assets/3DRendererExample/textures/glass.png", {Nebula::Graphics::Texture::InternalFormat::RGBA8, Nebula::Graphics::Texture::FilterType::Nearest});
+	Nebula::Graphics::Texture::TextureSpecification spec;
+	spec.InternalFormat = Nebula::Graphics::Texture::InternalFormat::RGBA8;
+	spec.MinFilter = Nebula::Graphics::Texture::FilterType::Nearest;
+	spec.MagFilter = Nebula::Graphics::Texture::FilterType::Nearest;
+
+	m_Texture = Nebula::AssetManager::Get().GetAsset<Nebula::Graphics::Texture2D>("3DRendererExample://textures/crafting_table_front.png", &spec);
+	m_Glass = Nebula::AssetManager::Get().GetAsset<Nebula::Graphics::Texture2D>("3DRendererExample://textures/glass.png", &spec);
 
 	m_Backpack = Nebula::Model::Create((Nebula::Platform::Files::GetResourcesPath() / "assets/3DRendererExample/models/backpack.fbx").string());
 

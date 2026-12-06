@@ -17,8 +17,8 @@ namespace Nebula::Graphics
     }
 
     VulkanFramebuffer::VulkanFramebuffer(Device* device, FramebufferSpecification framebufferSpec, uint32_t swapchainTextureIndex,
-        Ref<Texture2D> swapchainTexture)
-            : m_Spec{framebufferSpec}, m_SwapchainTextureIndex{static_cast<int32_t>(swapchainTextureIndex)}, m_SwapchainTexture{swapchainTexture.As<VulkanTexture2D>()}, m_Device{device}
+        AssetRef<Texture2D> swapchainTexture)
+            : m_Spec{framebufferSpec}, m_SwapchainTextureIndex{static_cast<int32_t>(swapchainTextureIndex)}, m_SwapchainTexture(swapchainTexture.As<VulkanTexture2D>()), m_Device{device}
     {
         CheckFormatSupport();
         for (Texture::TextureSpecification attachment : m_Spec.AttachmentSpec.Attachments)

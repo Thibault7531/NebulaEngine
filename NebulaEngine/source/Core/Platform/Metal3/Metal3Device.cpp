@@ -68,14 +68,14 @@ namespace Nebula::Graphics
         return CreateRef<Metal3UniformBuffer>(m_Device, layout, instances);
     }
 
-    Ref<Texture2D> Metal3Device::CreateTexture2D(uint32_t width, uint32_t height, const Texture::TextureSpecification& spec)
+    AssetRef<Texture2D> Metal3Device::CreateTexture2D(uint32_t width, uint32_t height, const Texture::TextureSpecification& spec)
     {
-        return CreateRef<Metal3Texture2D>(m_Device, width, height, spec);
+        return CreateAssetRef<Metal3Texture2D>(m_Device, width, height, spec);
     }
 
-    Ref<Texture2D> Metal3Device::CreateTexture2D(std::filesystem::path path, const Texture::TextureSpecification& spec)
+    AssetRef<Texture2D> Metal3Device::CreateTexture2D(std::filesystem::path path, const Texture::TextureSpecification& spec)
     {
-        return CreateRef<Metal3Texture2D>(m_Device, path, spec);
+        return CreateAssetRef<Metal3Texture2D>(m_Device, path, spec);
     }
 
     Ref<Framebuffer> Metal3Device::CreateFramebuffer(const FramebufferSpecification& spec)
@@ -83,7 +83,7 @@ namespace Nebula::Graphics
         return CreateRef<Metal3Framebuffer>(this, spec);
     }
 
-    Ref<Framebuffer> Metal3Device::CreateFramebufferForSwapchain(const FramebufferSpecification& spec, uint32_t swapchainTextureIndex, Ref<Texture2D> swapchainTexture)
+    Ref<Framebuffer> Metal3Device::CreateFramebufferForSwapchain(const FramebufferSpecification& spec, uint32_t swapchainTextureIndex, AssetRef<Texture2D> swapchainTexture)
     {
         return CreateRef<Metal3Framebuffer>(this, spec, swapchainTextureIndex, swapchainTexture);
     }

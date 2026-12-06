@@ -5,10 +5,11 @@
 
 #include "Core/RendererAPI.h"
 #include "Core/Nebula/CoreSystems/Core/Core.h"
+#include "Nebula/CoreSystems/Asset/Asset.h"
 
 namespace Nebula::Graphics
 {
-    class Texture : public RefCounted
+    class Texture : public Asset
     {
     public:
         enum class InternalFormat
@@ -81,6 +82,9 @@ namespace Nebula::Graphics
     class Texture2D : public Texture
     {
     public:
+        static AssetType GetStaticType() { return AssetType::Texture2D; }
+        virtual AssetType GetAssetType() const override { return GetStaticType(); }
+
         virtual TextureSpecification GetSpecification() = 0;
 
         [[nodiscard]] virtual uint32_t GetWidth() const = 0;

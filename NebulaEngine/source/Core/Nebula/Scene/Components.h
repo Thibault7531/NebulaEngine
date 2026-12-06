@@ -48,7 +48,7 @@ namespace Nebula
     struct SpriteRendererComponent
     {
         glm::vec4 Color{1.0f};
-        Ref<Graphics::Texture2D> Texture{nullptr};
+        AssetRef<Graphics::Texture2D> Texture{nullptr};
         float TilingFactor = 1.0f;
 
         SpriteRendererComponent() = default;

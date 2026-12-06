@@ -12,7 +12,7 @@ namespace Nebula::Graphics
         for (uint32_t attachment = 0; attachment < framebuffer->GetColorAttachmentSpecs().size(); attachment++)
         {
             glm::vec4 clearColor = framebuffer->GetClearColors()[attachment];
-            Ref<Metal3Texture2D> texture = framebuffer->GetColorAttachment(attachment).As<Metal3Texture2D>();
+            AssetRef<Metal3Texture2D> texture = framebuffer->GetColorAttachment(attachment).As<Metal3Texture2D>();
             MTL::RenderPassColorAttachmentDescriptor* colorAttachmentDescriptor = renderPassDescriptor->colorAttachments()->object(attachment);
             if (clear) colorAttachmentDescriptor->setLoadAction(MTL::LoadActionClear);
             else colorAttachmentDescriptor->setLoadAction(MTL::LoadActionLoad);
@@ -21,7 +21,7 @@ namespace Nebula::Graphics
             colorAttachmentDescriptor->setTexture(texture->GetMetalTexture());
         }
 
-        Ref<Metal3Texture2D> depth = framebuffer->GetDepthAttachment().As<Metal3Texture2D>();
+        AssetRef<Metal3Texture2D> depth = framebuffer->GetDepthAttachment().As<Metal3Texture2D>();
         if (depth)
         {
             if (clear) renderPassDescriptor->depthAttachment()->setLoadAction(MTL::LoadActionClear);
@@ -95,9 +95,9 @@ namespace Nebula::Graphics
         return *this;
     }
 
-    RenderPass& Metal3RenderPass::BindTextureToSlot(Ref<Texture2D> texture, uint32_t slot)
+    RenderPass& Metal3RenderPass::BindTextureToSlot(AssetRef<Texture2D> texture, uint32_t slot)
     {
-        Ref<Metal3Texture2D> metalTexture = texture.As<Metal3Texture2D>();
+        AssetRef<Metal3Texture2D> metalTexture = texture.As<Metal3Texture2D>();
         m_RenderCommandEncoder->setFragmentTexture(metalTexture->GetMetalTexture(), slot);
         m_RenderCommandEncoder->setFragmentSamplerState(metalTexture->GetMetalSampler(), slot);
 

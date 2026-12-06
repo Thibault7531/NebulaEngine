@@ -47,11 +47,11 @@ namespace Nebula::Graphics
         virtual void SetClearStencil(int32_t stencil) = 0;
 
         virtual uint32_t GetColorAttachmentCount() const = 0;
-        virtual Ref<Texture2D> GetColorAttachment(uint32_t index = 0) const = 0;
-        virtual Ref<Texture2D> GetSwapchainColorAttachment() const = 0;
+        virtual AssetRef<Texture2D> GetColorAttachment(uint32_t index = 0) const = 0;
+        virtual AssetRef<Texture2D> GetSwapchainColorAttachment() const = 0;
         virtual const std::vector<Texture::TextureSpecification>& GetColorAttachmentSpecs() const = 0;
         virtual const std::vector<glm::vec4>& GetClearColors() const = 0;
-        virtual Ref<Texture2D> GetDepthAttachment() const = 0;
+        virtual AssetRef<Texture2D> GetDepthAttachment() const = 0;
         virtual const Texture::TextureSpecification& GetDepthAttachmentSpec() const = 0;
         virtual float GetClearDepth() const = 0;
 

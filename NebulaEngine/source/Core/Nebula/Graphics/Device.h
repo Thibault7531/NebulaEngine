@@ -95,11 +95,11 @@ namespace Nebula::Graphics
 
         virtual Ref<UniformBuffer> CreateUniformBuffer(const BufferLayout& layout, uint32_t instances = 1) = 0;
 
-        virtual Ref<Texture2D> CreateTexture2D(uint32_t width, uint32_t height, const Texture::TextureSpecification& spec) = 0;
-        virtual Ref<Texture2D> CreateTexture2D(std::filesystem::path path, const Texture::TextureSpecification& spec) = 0;
+        virtual AssetRef<Texture2D> CreateTexture2D(uint32_t width, uint32_t height, const Texture::TextureSpecification& spec) = 0;
+        virtual AssetRef<Texture2D> CreateTexture2D(std::filesystem::path path, const Texture::TextureSpecification& spec) = 0;
 
         virtual Ref<Framebuffer> CreateFramebuffer(const FramebufferSpecification& spec) = 0;
-        virtual Ref<Framebuffer> CreateFramebufferForSwapchain(const FramebufferSpecification& spec, uint32_t swapchainTextureIndex, Ref<Texture2D> swapchainTexture) = 0;
+        virtual Ref<Framebuffer> CreateFramebufferForSwapchain(const FramebufferSpecification& spec, uint32_t swapchainTextureIndex, AssetRef<Texture2D> swapchainTexture) = 0;
 
         virtual Ref<SwapChain> CreateSwapchain(Ref<Surface> surface, VSyncMode vsyncMode, const FramebufferSpecification& framebufferSpec, uint32_t swapchainTextureIndex) = 0;
 

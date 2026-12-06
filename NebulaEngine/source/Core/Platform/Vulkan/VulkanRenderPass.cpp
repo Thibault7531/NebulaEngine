@@ -16,7 +16,7 @@ namespace Nebula::Graphics
         std::vector<vk::RenderingAttachmentInfo> colorAttachmentInfos;
         for (uint32_t colorAttachmentIndex = 0; colorAttachmentIndex < framebuffer->GetColorAttachmentCount(); colorAttachmentIndex++)
         {
-            Ref<VulkanTexture2D> colorAttachment = framebuffer->GetColorAttachment(colorAttachmentIndex).As<VulkanTexture2D>();
+            AssetRef<VulkanTexture2D> colorAttachment = framebuffer->GetColorAttachment(colorAttachmentIndex).As<VulkanTexture2D>();
             vk::Image colorAttachmentImage = colorAttachment->GetVKImage();
             vk::ImageMemoryBarrier2 imageBarrier;
             imageBarrier.sType = vk::StructureType::eImageMemoryBarrier2;
@@ -42,7 +42,7 @@ namespace Nebula::Graphics
         }
         if (framebuffer->GetDepthAttachment())
         {
-            Ref<VulkanTexture2D> depthAttachment = framebuffer->GetDepthAttachment().As<VulkanTexture2D>();
+            AssetRef<VulkanTexture2D> depthAttachment = framebuffer->GetDepthAttachment().As<VulkanTexture2D>();
             vk::Image depthAttachmentImage = depthAttachment->GetVKImage();
             vk::ImageMemoryBarrier2 imageBarrier;
             imageBarrier.sType = vk::StructureType::eImageMemoryBarrier2;
@@ -159,9 +159,9 @@ namespace Nebula::Graphics
         return *this;
     }
 
-    RenderPass& VulkanRenderPass::BindTextureToSlot(Ref<Texture2D> texture, uint32_t slot)
+    RenderPass& VulkanRenderPass::BindTextureToSlot(AssetRef<Texture2D> texture, uint32_t slot)
     {
-        Ref<VulkanTexture2D> vulkanTexture = texture.As<VulkanTexture2D>();
+        AssetRef<VulkanTexture2D> vulkanTexture = texture.As<VulkanTexture2D>();
         const ResourceBinding textureBinding =
             m_CurrentlyBoundShaderPipeline->GetResourceBinding(ResourceType::Texture);
 
@@ -249,7 +249,7 @@ namespace Nebula::Graphics
         std::vector<vk::ImageMemoryBarrier2> imageBarriers;
         for (uint32_t colorAttachmentIndex = 0; colorAttachmentIndex < colorAttachmentCount; colorAttachmentIndex++)
         {
-            Ref<VulkanTexture2D> colorAttachment = m_Framebuffer->GetColorAttachment(colorAttachmentIndex).As<VulkanTexture2D>();
+            AssetRef<VulkanTexture2D> colorAttachment = m_Framebuffer->GetColorAttachment(colorAttachmentIndex).As<VulkanTexture2D>();
             if (colorAttachment == m_Framebuffer->GetSwapchainColorAttachment().As<VulkanTexture2D>())
             {
                 vk::ImageMemoryBarrier2 imagePresentBarrier;

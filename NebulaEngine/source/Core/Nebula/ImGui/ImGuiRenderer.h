@@ -18,7 +18,7 @@ namespace Nebula
         Graphics::ShaderModuleLibrary shaderLibrary;
         Ref<Graphics::ShaderPipeline> shader;
 
-        std::vector<Ref<Graphics::Texture>> textures;
+        std::vector<AssetRef<Graphics::Texture2D>> textures;
     };
 
     class ImGuiRenderer

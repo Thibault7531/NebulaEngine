@@ -214,14 +214,14 @@ namespace Nebula::Graphics
         return CreateRef<VulkanUniformBuffer>(this, layout, instances);
     }
 
-    Ref<Texture2D> VulkanDevice::CreateTexture2D(uint32_t width, uint32_t height, const Texture::TextureSpecification& spec)
+    AssetRef<Texture2D> VulkanDevice::CreateTexture2D(uint32_t width, uint32_t height, const Texture::TextureSpecification& spec)
     {
-        return CreateRef<VulkanTexture2D>(this, width, height, spec);
+        return CreateAssetRef<VulkanTexture2D>(this, width, height, spec);
     }
 
-    Ref<Texture2D> VulkanDevice::CreateTexture2D(std::filesystem::path path, const Texture::TextureSpecification& spec)
+    AssetRef<Texture2D> VulkanDevice::CreateTexture2D(std::filesystem::path path, const Texture::TextureSpecification& spec)
     {
-        return CreateRef<VulkanTexture2D>(this, path, spec);
+        return CreateAssetRef<VulkanTexture2D>(this, path, spec);
     }
 
     Ref<Framebuffer> VulkanDevice::CreateFramebuffer(const FramebufferSpecification& spec)
@@ -229,7 +229,7 @@ namespace Nebula::Graphics
         return CreateRef<VulkanFramebuffer>(this, spec);
     }
 
-    Ref<Framebuffer> VulkanDevice::CreateFramebufferForSwapchain(const FramebufferSpecification& spec, uint32_t swapchainTextureIndex, Ref<Texture2D> swapchainTexture)
+    Ref<Framebuffer> VulkanDevice::CreateFramebufferForSwapchain(const FramebufferSpecification& spec, uint32_t swapchainTextureIndex, AssetRef<Texture2D> swapchainTexture)
     {
         return CreateRef<VulkanFramebuffer>(this, spec, swapchainTextureIndex, swapchainTexture);
     }

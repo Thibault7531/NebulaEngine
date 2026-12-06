@@ -4,6 +4,7 @@
 
 #include "EditorLayer.h"
 #include "Nebula/CoreSystems/Application/Application.h"
+#include "Nebula/CoreSystems/Asset/VFS.h"
 #include "Platform/Nebula/CoreSystems/Windows/Window.h"
 
 namespace Nebula {
@@ -16,6 +17,7 @@ namespace Nebula {
         {
             NB_INFO("Launching Nebula Editor");
 
+            VFS::Mount("NebulaEditor://", Nebula::Platform::Files::GetResourcesPath() / "assets" / NB_PLATFORM_APP_NAME);
             m_EditorLayer = new EditorLayer();
             PushLayer(m_EditorLayer);
         }

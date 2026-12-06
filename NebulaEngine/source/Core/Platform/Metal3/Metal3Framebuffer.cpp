@@ -15,7 +15,7 @@ namespace Nebula::Graphics
         Invalidate();
     }
 
-    Metal3Framebuffer::Metal3Framebuffer(Device* device, FramebufferSpecification framebufferSpec, uint32_t swapchainTextureIndex, Ref<Texture2D> swapchainTexture)
+    Metal3Framebuffer::Metal3Framebuffer(Device* device, FramebufferSpecification framebufferSpec, uint32_t swapchainTextureIndex, AssetRef<Texture2D> swapchainTexture)
         : m_Spec(framebufferSpec), m_SwapchainTextureIndex(swapchainTextureIndex), m_SwapchainTexture(swapchainTexture.As<Metal3Texture2D>()), m_Device{device}
     {
         for (Texture::TextureSpecification attachment : m_Spec.AttachmentSpec.Attachments)

@@ -293,7 +293,7 @@ namespace Nebula
     void ContentBrowserPanel::DisplayAssetCard(const std::filesystem::directory_entry& dirEntry, float thumbnailSize, float padding)
     {
         float cellSize = thumbnailSize + padding;
-        Ref<Graphics::Texture2D> thumbnail = dirEntry.is_directory() ? m_FolderIcon : GetIconForAsset(dirEntry.path());
+        AssetRef<Graphics::Texture2D> thumbnail = dirEntry.is_directory() ? m_FolderIcon : GetIconForAsset(dirEntry.path());
 
         ImGui::PushID(dirEntry.path().string().c_str());
 
@@ -360,7 +360,7 @@ namespace Nebula
         ImGui::PopID();
     }
 
-    void ContentBrowserPanel::SetDragDropSource(const std::filesystem::path& path, Ref<Graphics::Texture2D> thumbnail)
+    void ContentBrowserPanel::SetDragDropSource(const std::filesystem::path& path, AssetRef<Graphics::Texture2D> thumbnail)
     {
         if (IsSceneFile(path))
         {
@@ -383,7 +383,7 @@ namespace Nebula
         }
     }
 
-    Ref<Graphics::Texture2D> ContentBrowserPanel::GetIconForAsset(const std::filesystem::path& path)
+    AssetRef<Graphics::Texture2D> ContentBrowserPanel::GetIconForAsset(const std::filesystem::path& path)
     {
         if (IsSceneFile(path))
         {

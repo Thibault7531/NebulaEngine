@@ -51,7 +51,7 @@ namespace Nebula::Graphics
 
         m_MetalDrawables[m_CurrentFrameIndex] = m_MetalLayer->nextDrawable();
         MTL::Texture* texture = m_MetalDrawables[m_CurrentFrameIndex]->texture();
-        Ref<Metal3Texture2D> nbTexture = CreateRef<Metal3Texture2D>(m_Device->GetMetalDevice(), texture->width(), texture->height(), texture, m_FramebufferSpec.AttachmentSpec.Attachments[m_SwapchainTextureIndex]);
+        AssetRef<Metal3Texture2D> nbTexture = CreateAssetRef<Metal3Texture2D>(m_Device->GetMetalDevice(), texture->width(), texture->height(), texture, m_FramebufferSpec.AttachmentSpec.Attachments[m_SwapchainTextureIndex]);
         m_Framebuffers[m_CurrentFrameIndex] = m_Device->CreateFramebufferForSwapchain(m_FramebufferSpec, m_SwapchainTextureIndex, nbTexture).As<Metal3Framebuffer>();
 
         m_InFlightFences[m_CurrentFrameIndex]->setSignaledValue(0);
