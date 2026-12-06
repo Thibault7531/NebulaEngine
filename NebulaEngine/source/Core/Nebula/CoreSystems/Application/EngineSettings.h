@@ -13,8 +13,6 @@ namespace Nebula
         enum class VSyncMode;
     }
 
-    static const std::filesystem::path ENGINE_SETTINGS_PATH = Platform::Files::GetUserDataPath() / "EngineSettings.yaml";
-
     struct EngineSettings
     {
         Platform::GraphicsAPI GraphicsAPI = Platform::GraphicsAPI::Vulkan;

@@ -63,6 +63,8 @@ namespace Nebula
 
     void EngineSettingsManager::SerializeSettings()
     {
+        static const std::filesystem::path settingsPath = Platform::Files::GetUserDataPath() / "EngineSettings.yaml";
+
         YAML::Emitter out;
         out << YAML::BeginMap;
         {
@@ -72,27 +74,29 @@ namespace Nebula
         }
         out << YAML::EndMap;
 
-        std::ofstream fout(ENGINE_SETTINGS_PATH);
+        std::ofstream fout(settingsPath);
         NB_CORE_ASSERT(fout.is_open(), "Failed to open engine settings file!");
         fout << out.c_str();
     }
 
     void EngineSettingsManager::DeserializeSettings()
     {
-        if (!std::filesystem::exists(ENGINE_SETTINGS_PATH))
+        static const std::filesystem::path settingsPath = Platform::Files::GetUserDataPath() / "EngineSettings.yaml";
+
+        if (!std::filesystem::exists(settingsPath))
         {
             LoadDefaultSettings();
             SerializeSettings();
             return;
         }
 
-        std::ifstream stream(ENGINE_SETTINGS_PATH);
+        std::ifstream stream(settingsPath);
         std::stringstream strStream;
         strStream << stream.rdbuf();
 
         YAML::Node data = YAML::Load(strStream.str());
 
-        NB_CORE_INFO("Engine settings loaded from file: {0}", ENGINE_SETTINGS_PATH.string());
+        NB_CORE_INFO("Engine settings loaded from file: {0}", settingsPath.string());
 
         if (data["GraphicsAPI"])
         {
