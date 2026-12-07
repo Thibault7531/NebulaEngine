@@ -1,6 +1,7 @@
 #pragma once
 #include <filesystem>
 
+#include "Nebula/CoreSystems/Asset/SVGAsset.h"
 #include "Nebula/CoreSystems/Core/Core.h"
 #include "Nebula/Graphics/Device.h"
 #include "Nebula/Graphics/Texture.h"

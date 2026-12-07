@@ -3,8 +3,8 @@
 #include <filesystem>
 
 #include "imgui.h"
-#include "nanosvgrast.h"
 #include "Nebula/CoreSystems/Application/Application.h"
+#include "Nebula/CoreSystems/Asset/AssetManager.h"
 
 namespace Nebula
 {
@@ -19,65 +19,27 @@ namespace Nebula
 
         m_IconSize = 16;
         m_ThumbnailSize = 96;
-        NSVGrasterizer* rasterizer = nsvgCreateRasterizer();
 
-        NSVGimage* leftArrowImage = nsvgParseFromFile((Platform::Files::GetResourcesPath() / "assets" / "NebulaEditor" / "icons" / "chevron-left.svg").string().c_str(), "px", 96);
-        auto* pixels = static_cast<unsigned char*>(malloc(m_IconSize * m_IconSize * 4));
-        nsvgRasterize(rasterizer, leftArrowImage, 0, 0, m_IconSize/leftArrowImage->width, pixels, m_IconSize, m_IconSize, m_IconSize * 4);
-        m_LeftArrowIcon = m_Device->CreateTexture2D(m_IconSize, m_IconSize, Graphics::Texture::InternalFormat::RGBA8);
-        m_LeftArrowIcon->SetData(pixels, m_IconSize * m_IconSize * 4, Graphics::Texture::DataFormat::RGBA);
-        free(pixels);
-        nsvgDelete(leftArrowImage);
+        AssetHandle<SVGAsset> leftArrowHandle(AssetManager::Get().ImportAsset("NebulaEditor://icons/chevron-left.svg"));
+        m_LeftArrowIcon = AssetManager::Get().GetSVGTexture(leftArrowHandle, m_IconSize, m_IconSize);
 
-        NSVGimage* rightArrowImage = nsvgParseFromFile((Platform::Files::GetResourcesPath() / "assets" / "NebulaEditor" / "icons" / "chevron-right.svg").string().c_str(), "px", 96);
-        pixels = static_cast<unsigned char*>(malloc(m_IconSize * m_IconSize * 4));
-        nsvgRasterize(rasterizer, rightArrowImage, 0, 0, m_IconSize/rightArrowImage->width, pixels, m_IconSize, m_IconSize, m_IconSize * 4);
-        m_RightArrowIcon = m_Device->CreateTexture2D(m_IconSize, m_IconSize, Graphics::Texture::InternalFormat::RGBA8);
-        m_RightArrowIcon->SetData(pixels, m_IconSize * m_IconSize * 4, Graphics::Texture::DataFormat::RGBA);
-        free(pixels);
-        nsvgDelete(rightArrowImage);
+        AssetHandle<SVGAsset> rightArrowHandle(AssetManager::Get().ImportAsset("NebulaEditor://icons/chevron-right.svg"));
+        m_RightArrowIcon = AssetManager::Get().GetSVGTexture(rightArrowHandle, m_IconSize, m_IconSize);
 
-        NSVGimage* upArrowImage = nsvgParseFromFile((Platform::Files::GetResourcesPath() / "assets" / "NebulaEditor" / "icons" / "chevron-up.svg").string().c_str(), "px", 96);
-        pixels = static_cast<unsigned char*>(malloc(m_IconSize * m_IconSize * 4));
-        nsvgRasterize(rasterizer, upArrowImage, 0, 0, m_IconSize/upArrowImage->width, pixels, m_IconSize, m_IconSize, m_IconSize * 4);
-        m_TopArrowIcon = m_Device->CreateTexture2D(m_IconSize, m_IconSize, Graphics::Texture::InternalFormat::RGBA8);
-        m_TopArrowIcon->SetData(pixels, m_IconSize * m_IconSize * 4, Graphics::Texture::DataFormat::RGBA);
-        free(pixels);
-        nsvgDelete(upArrowImage);
+        AssetHandle<SVGAsset> topArrowHandle(AssetManager::Get().ImportAsset("NebulaEditor://icons/chevron-up.svg"));
+        m_TopArrowIcon = AssetManager::Get().GetSVGTexture(topArrowHandle, m_IconSize, m_IconSize);
 
-        NSVGimage* folderImage = nsvgParseFromFile((Platform::Files::GetResourcesPath() / "assets" / "NebulaEditor" / "icons" / "folder.svg").string().c_str(), "px", 96);
-        pixels = static_cast<unsigned char*>(malloc(m_ThumbnailSize * m_ThumbnailSize * 4));
-        nsvgRasterize(rasterizer, folderImage, 0, 0, m_ThumbnailSize/folderImage->width, pixels, m_ThumbnailSize, m_ThumbnailSize, m_ThumbnailSize * 4);
-        m_FolderIcon = m_Device->CreateTexture2D(m_ThumbnailSize, m_ThumbnailSize, Graphics::Texture::InternalFormat::RGBA8);
-        m_FolderIcon->SetData(pixels, m_ThumbnailSize * m_ThumbnailSize * 4, Graphics::Texture::DataFormat::RGBA);
-        free(pixels);
-        nsvgDelete(folderImage);
+        AssetHandle<SVGAsset> folderHandle(AssetManager::Get().ImportAsset("NebulaEditor://icons/folder.svg"));
+        m_FolderIcon = AssetManager::Get().GetSVGTexture(folderHandle, m_ThumbnailSize, m_ThumbnailSize);
 
-        NSVGimage* fileImage = nsvgParseFromFile((Platform::Files::GetResourcesPath() / "assets" / "NebulaEditor" / "icons" / "file.svg").string().c_str(), "px", 96);
-        pixels = static_cast<unsigned char*>(malloc(m_ThumbnailSize * m_ThumbnailSize * 4));
-        nsvgRasterize(rasterizer, fileImage, 0, 0, m_ThumbnailSize/fileImage->width, pixels, m_ThumbnailSize, m_ThumbnailSize, m_ThumbnailSize * 4);
-        m_FileIcon = m_Device->CreateTexture2D(m_ThumbnailSize, m_ThumbnailSize, Graphics::Texture::InternalFormat::RGBA8);
-        m_FileIcon->SetData(pixels, m_ThumbnailSize * m_ThumbnailSize * 4, Graphics::Texture::DataFormat::RGBA);
-        free(pixels);
-        nsvgDelete(fileImage);
+        AssetHandle<SVGAsset> fileHandle(AssetManager::Get().ImportAsset("NebulaEditor://icons/file.svg"));
+        m_FileIcon = AssetManager::Get().GetSVGTexture(fileHandle, m_ThumbnailSize, m_ThumbnailSize);
 
-        NSVGimage* sceneImage = nsvgParseFromFile((Platform::Files::GetResourcesPath() / "assets" / "NebulaEditor" / "icons" / "file-axis-3d.svg").string().c_str(), "px", 96);
-        pixels = static_cast<unsigned char*>(malloc(m_ThumbnailSize * m_ThumbnailSize * 4));
-        nsvgRasterize(rasterizer, sceneImage, 0, 0, m_ThumbnailSize/sceneImage->width, pixels, m_ThumbnailSize, m_ThumbnailSize, m_ThumbnailSize * 4);
-        m_SceneIcon = m_Device->CreateTexture2D(m_ThumbnailSize, m_ThumbnailSize, Graphics::Texture::InternalFormat::RGBA8);
-        m_SceneIcon->SetData(pixels, m_ThumbnailSize * m_ThumbnailSize * 4, Graphics::Texture::DataFormat::RGBA);
-        free(pixels);
-        nsvgDelete(sceneImage);
+        AssetHandle<SVGAsset> sceneHandle(AssetManager::Get().ImportAsset("NebulaEditor://icons/file-axis-3d.svg"));
+        m_SceneIcon = AssetManager::Get().GetSVGTexture(sceneHandle, m_ThumbnailSize, m_ThumbnailSize);
 
-        NSVGimage* textureImage = nsvgParseFromFile((Platform::Files::GetResourcesPath() / "assets" / "NebulaEditor" / "icons" / "file-image.svg").string().c_str(), "px", 96);
-        pixels = static_cast<unsigned char*>(malloc(m_ThumbnailSize * m_ThumbnailSize * 4));
-        nsvgRasterize(rasterizer, textureImage, 0, 0, m_ThumbnailSize/textureImage->width, pixels, m_ThumbnailSize, m_ThumbnailSize, m_ThumbnailSize * 4);
-        m_TextureIcon = m_Device->CreateTexture2D(m_ThumbnailSize, m_ThumbnailSize, Graphics::Texture::InternalFormat::RGBA8);
-        m_TextureIcon->SetData(pixels, m_ThumbnailSize * m_ThumbnailSize * 4, Graphics::Texture::DataFormat::RGBA);
-        free(pixels);
-        nsvgDelete(textureImage);
-
-        nsvgDeleteRasterizer(rasterizer);
+        AssetHandle<SVGAsset> textureHandle(AssetManager::Get().ImportAsset("NebulaEditor://icons/file-image.svg"));
+        m_TextureIcon = AssetManager::Get().GetSVGTexture(textureHandle, m_ThumbnailSize, m_ThumbnailSize);
     }
 
     void ContentBrowserPanel::OnImGuiRender()

@@ -71,6 +71,40 @@ namespace Nebula
         return metadata.UUiD;
     }
 
+    AssetRef<Graphics::Texture2D> AssetManager::GetSVGTexture(AssetHandle<SVGAsset> handle, uint32_t width,
+        uint32_t height, const Graphics::Texture::TextureSpecification& spec)
+    {
+        if (!handle || width == 0 || height == 0) return m_DefaultTexture;
+
+        const uint64_t uuid = ComputeSVGVariantUUID(handle.UUID, width, height);
+
+        {
+            std::shared_lock readLock(m_CacheMutex);
+            if (auto it = m_AssetCache.find(uuid); it != m_AssetCache.end())
+            {
+                return AssetRef(dynamic_cast<Graphics::Texture2D*>(it->second));
+            }
+        }
+
+        AssetRef<SVGAsset> svgAsset = GetAsset<SVGAsset>(handle);
+        if (!svgAsset) return m_DefaultTexture;
+
+        std::unique_lock writeLock(m_CacheMutex);
+        if (auto it = m_AssetCache.find(uuid); it != m_AssetCache.end())
+        {
+            return AssetRef(dynamic_cast<Graphics::Texture2D*>(it->second));
+        }
+
+        std::vector<uint8_t> rasterizedData = svgAsset->RasterizeSVG(width, height);
+        Graphics::Texture::TextureSpecification texSpec = spec;
+        texSpec.InternalFormat = Graphics::Texture::InternalFormat::RGBA8;
+        AssetRef<Graphics::Texture2D> texture = m_Device->CreateTexture2D(width, height, texSpec);
+        texture->SetData(rasterizedData.data(), rasterizedData.size(), Graphics::Texture::DataFormat::RGBA);
+        texture->m_UUID = uuid;
+        m_AssetCache[uuid] = texture.get();
+        return texture;
+    }
+
     void AssetManager::ProcessDeferredAssetDeletions()
     {
         std::scoped_lock lock(m_PendingAssetDeletionsMutex);
@@ -115,6 +149,12 @@ namespace Nebula
         return uuid;
     }
 
+    uint64_t AssetManager::ComputeSVGVariantUUID(uint64_t baseUUID, uint32_t width, uint32_t height)
+    {
+        uint64_t variantUUID = baseUUID ^ (static_cast<uint64_t>(width) << 32 | height);
+        return variantUUID | (1ULL << 63);
+    }
+
     AssetMetadata AssetManager::ReadMetadataFile(const std::filesystem::path& path)
     {
         std::ifstream stream(path);
@@ -148,6 +188,10 @@ namespace Nebula
         if (extension == ".png" || extension == ".jpg" || extension == ".jpeg" || extension == ".bmp" || extension == ".tga")
         {
             return AssetType::Texture2D;
+        }
+        else if (extension == ".svg")
+        {
+            return AssetType::SVG;
         }
         else
         {

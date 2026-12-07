@@ -4,13 +4,11 @@
 #include <gtc/type_ptr.hpp>
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/gtx/matrix_decompose.hpp>
-#include <nanosvg.h>
-#define NANOSVGRAST_IMPLEMENTATION
-#include <nanosvgrast.h>
 
 #include "Nebula.h"
 #include "Nebula/CoreSystems/Application/Application.h"
 #include "Nebula/CoreSystems/Application/EngineSettings.h"
+#include "Nebula/CoreSystems/Asset/AssetManager.h"
 #include "Nebula/Debug/ImGuiDebugWindow.h"
 #include "Nebula/Graphics/Core/RendererAPI.h"
 #include "Nebula/Scene/SceneSerializer.h"
@@ -89,43 +87,18 @@ namespace Nebula {
         });
 
         uint32_t imageSize = 16;
-        NSVGrasterizer* rast = nsvgCreateRasterizer();
 
-        NSVGimage* closeImage = nsvgParseFromFile((Platform::Files::GetResourcesPath() / "assets" / "NebulaEditor" / "icons" / "window-close-symbolic.svg").string().c_str(), "px", 96);
-        auto* pixels = static_cast<unsigned char*>(malloc(imageSize * imageSize * 4));
-        nsvgRasterize(rast, closeImage, 0, 0, imageSize/closeImage->width, pixels, imageSize, imageSize, imageSize * 4);
-        m_CloseIcon = m_Device->CreateTexture2D(imageSize, imageSize, Graphics::Texture::InternalFormat::RGBA8);
-        m_CloseIcon->SetData(pixels, imageSize * imageSize * 4, Graphics::Texture::DataFormat::RGBA);
-        free(pixels);
-        nsvgDelete(closeImage);
+        AssetHandle<SVGAsset> closeIconHandle(AssetManager::Get().ImportAsset("NebulaEditor://icons/window-close-symbolic.svg"));
+        m_CloseIcon = AssetManager::Get().GetSVGTexture(closeIconHandle, imageSize, imageSize);
 
-        NSVGimage* maximizeImage = nsvgParseFromFile((Platform::Files::GetResourcesPath() / "assets" / "NebulaEditor" / "icons" / "window-maximize-symbolic.svg").string().c_str(), "px", 96);
-        pixels = static_cast<unsigned char*>(malloc(imageSize * imageSize * 4));
-        nsvgRasterize(rast, maximizeImage, 0, 0, imageSize/maximizeImage->width, pixels, imageSize, imageSize, imageSize * 4);
-        m_MaximizeIcon = m_Device->CreateTexture2D(imageSize, imageSize, Graphics::Texture::InternalFormat::RGBA8);
-        m_MaximizeIcon->SetData(pixels, imageSize * imageSize * 4, Graphics::Texture::DataFormat::RGBA);
-        free(pixels);
-        nsvgDelete(maximizeImage);
+        AssetHandle<SVGAsset> maximizeIconHandle(AssetManager::Get().ImportAsset("NebulaEditor://icons/window-maximize-symbolic.svg"));
+        m_MaximizeIcon = AssetManager::Get().GetSVGTexture(maximizeIconHandle, imageSize, imageSize);
 
-        NSVGimage* restoreImage = nsvgParseFromFile((Platform::Files::GetResourcesPath() / "assets" / "NebulaEditor" / "icons" / "window-restore-symbolic.svg").string().c_str(), "px", 96);
-        pixels = static_cast<unsigned char*>(malloc(imageSize * imageSize * 4));
-        nsvgRasterize(rast, restoreImage, 0, 0, imageSize/restoreImage->width, pixels, imageSize, imageSize, imageSize * 4);
-        m_RestoreIcon = m_Device->CreateTexture2D(imageSize, imageSize, Graphics::Texture::InternalFormat::RGBA8);
-        m_RestoreIcon->SetData(pixels, imageSize * imageSize * 4, Graphics::Texture::DataFormat::RGBA);
-        free(pixels);
-        nsvgDelete(restoreImage);
+        AssetHandle<SVGAsset> restoreIconHandle(AssetManager::Get().ImportAsset("NebulaEditor://icons/window-restore-symbolic.svg"));
+        m_RestoreIcon = AssetManager::Get().GetSVGTexture(restoreIconHandle, imageSize, imageSize);
 
-        NSVGimage* minimizeImage = nsvgParseFromFile((Platform::Files::GetResourcesPath() / "assets" / "NebulaEditor" / "icons" / "window-minimize-symbolic.svg").string().c_str(), "px", 96);
-        pixels = static_cast<unsigned char*>(malloc(imageSize * imageSize * 4));
-        nsvgRasterize(rast, minimizeImage, 0, 0, imageSize/minimizeImage->width, pixels, imageSize, imageSize, imageSize * 4);
-        m_MinimizeIcon = m_Device->CreateTexture2D(imageSize, imageSize, Graphics::Texture::InternalFormat::RGBA8);
-        m_MinimizeIcon->SetData(pixels, imageSize * imageSize * 4, Graphics::Texture::DataFormat::RGBA);
-        free(pixels);
-        nsvgDelete(minimizeImage);
-
-        nsvgDeleteRasterizer(rast);
-
-        NB_INFO("Nebula Editor Loaded");
+        AssetHandle<SVGAsset> minimizeIconHandle(AssetManager::Get().ImportAsset("NebulaEditor://icons/window-minimize-symbolic.svg"));
+        m_MinimizeIcon = AssetManager::Get().GetSVGTexture(minimizeIconHandle, imageSize, imageSize);
     }
 
     void EditorLayer::OnDetach()

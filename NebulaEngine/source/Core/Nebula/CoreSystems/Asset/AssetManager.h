@@ -2,6 +2,7 @@
 #include <filesystem>
 #include <shared_mutex>
 
+#include "SVGAsset.h"
 #include "VFS.h"
 #include "Nebula/Graphics/Device.h"
 #include "Nebula/Graphics/Texture.h"
@@ -27,6 +28,7 @@ namespace Nebula
         AssetRef<T> GetAsset(std::string_view virtualPath, void* spec = nullptr);
         template <AssetDerived T>
         AssetRef<T> GetAsset(AssetHandle<T> handle, void* spec = nullptr);
+        AssetRef<Graphics::Texture2D> GetSVGTexture(AssetHandle<SVGAsset> handle, uint32_t width, uint32_t height, const Graphics::Texture::TextureSpecification& spec = {});
 
         bool IsAssetValid(uint64_t uuid) { return m_AssetRegistry.find(uuid) != m_AssetRegistry.end(); }
 
@@ -41,6 +43,7 @@ namespace Nebula
 
     private:
         static uint64_t GenerateUUID();
+        static uint64_t ComputeSVGVariantUUID(uint64_t baseUUID, uint32_t width, uint32_t height);
 
         static AssetMetadata ReadMetadataFile(const std::filesystem::path& path);
         static void WriteMetadataFile(const std::filesystem::path& path, const AssetMetadata& metadata);
@@ -102,10 +105,18 @@ namespace Nebula
                 {
                     TexSpec = *static_cast<Graphics::Texture::TextureSpecification*>(spec);
                 }
-                AssetRef<Graphics::Texture2D> texture = m_Device->CreateTexture2D(physicalPath, TexSpec);
+                AssetRef<T> texture = m_Device->CreateTexture2D(physicalPath, TexSpec).As<T>();
                 texture->m_UUID = uuid;
                 return texture;
             }
+
+        case AssetType::SVG:
+            {
+                AssetRef<T> svg = CreateAssetRef<SVGAsset>(physicalPath).As<T>();
+                svg->m_UUID = uuid;
+                return svg;
+            }
+
         default:
             NB_CORE_ERROR("Failed to load asset: Unsupported asset type for UUID {}", uuid);
             return nullptr;

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <filesystem>
 #include <glm.hpp>
 #include <vector>
 
@@ -75,6 +76,14 @@ namespace Nebula::Graphics
             bool operator==(const TextureSpecification& other) const = default;
         };
 
+        struct TextureImportedData
+        {
+            std::vector<uint8_t> Data;
+            uint32_t Width = 0;
+            uint32_t Height = 0;
+            InternalFormat InternalFormat = InternalFormat::None;
+        };
+
     public:
         virtual ~Texture() = default;
     };
@@ -102,5 +111,9 @@ namespace Nebula::Graphics
         virtual std::vector<uint8_t> GetRawData() = 0;
 
         virtual bool operator==(const Texture2D& other) const = 0;
+
+    protected:
+        static const TextureImportedData ImageTextureImporter(const std::filesystem::path& path);
+        static const TextureImportedData SVGTextureImporter(const std::filesystem::path& path, uint32_t width, uint32_t height);
     };
 }

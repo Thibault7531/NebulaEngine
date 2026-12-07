@@ -40,22 +40,13 @@ namespace Nebula::Graphics
         const TextureSpecification& spec)
             : m_spec{spec}, m_Device{device}
     {
-        int width, height, channels, components;
-        stbi_set_flip_vertically_on_load(1);
-        stbi_uc* data = nullptr;
-        {
-            NB_PROFILE_SCOPE("stbi_load - Metal3Texture2D::Metal3Texture2D(const std::string&)");
-            stbi_info(path.c_str(), &width, &height, &components);
-            data = stbi_load(path.c_str(), &width, &height, &channels, components == 3 ? 4 : 0);
-            if (components == 3) channels = 4;
-        }
-        NB_CORE_ASSERT(data, "Failed to load image!");
+        TextureImportedData data = ImageTextureImporter(path);
 
         MTL::TextureDescriptor* textureDescriptor = MTL::TextureDescriptor::alloc()->init();
         textureDescriptor->setTextureType(MTL::TextureType2D);
         textureDescriptor->setPixelFormat(MTL::PixelFormatRGBA8Unorm);
-        textureDescriptor->setWidth(width);
-        textureDescriptor->setHeight(height);
+        textureDescriptor->setWidth(data.Width);
+        textureDescriptor->setHeight(data.Height);
         textureDescriptor->setUsage(MTL::TextureUsageRenderTarget | MTL::TextureUsageShaderRead);
 
         MTL::SamplerDescriptor* samplerDescriptor = MTL::SamplerDescriptor::alloc()->init();
@@ -67,12 +58,11 @@ namespace Nebula::Graphics
         samplerDescriptor->setMagFilter(GetMetal3MinMagFilter(m_spec.MagFilter));
 
         m_Texture = device->newTexture(textureDescriptor);
-        m_Texture->replaceRegion(MTL::Region(0, 0, width, height), 0, data, channels * width);
+        m_Texture->replaceRegion(MTL::Region(0, 0, data.Width, data.Height), 0, data.Data.data(), data.Width * data.Height * 4);
         m_Sampler = device->newSamplerState(samplerDescriptor);
 
         textureDescriptor->release();
         samplerDescriptor->release();
-        stbi_image_free(data);
     }
 
     Metal3Texture2D::Metal3Texture2D(MTL::Device* device, uint32_t width, uint32_t height, MTL::Texture* swapchainImage, const TextureSpecification& textureSpec)

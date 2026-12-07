@@ -5,7 +5,8 @@ namespace Nebula
     enum class AssetType : uint32_t
     {
         None = 0,
-        Texture2D = 1
+        Texture2D = 1,
+        SVG = 2,
     };
 
     class Asset;
@@ -141,7 +142,7 @@ namespace Nebula
             }
             else
             {
-                return AssetRef<To>(static_cast<To*>(m_Ptr));
+                return AssetRef<To>(reinterpret_cast<To*>(m_Ptr));
             }
         }
 
@@ -156,7 +157,7 @@ namespace Nebula
             }
             else
             {
-                return AssetRef<To>(static_cast<To*>(m_Ptr));
+                return AssetRef<To>(reinterpret_cast<To*>(m_Ptr));
             }
         }
 

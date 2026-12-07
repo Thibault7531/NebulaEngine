@@ -68,24 +68,17 @@ namespace Nebula::Graphics
         const TextureSpecification& textureSpec)
             : m_Spec{textureSpec}, m_Device{dynamic_cast<VulkanDevice*>(device)}, m_OwnsImage{true}
     {
-        int width, height, channels;
-        stbi_set_flip_vertically_on_load(1);
-        stbi_uc* data = nullptr;
-        {
-            NB_PROFILE_SCOPE("stbi_load - VulkanTexture2D::VulkanTexture2D(const std::string&)");
-            data = stbi_load(path.string().c_str(), &width, &height, &channels, 4);
-        }
-        NB_CORE_ASSERT(data, "Failed to load image!");
+        TextureImportedData data = ImageTextureImporter(path);
 
-        m_Width = width;
-        m_Height = height;
-        m_Spec.InternalFormat = InternalFormat::RGBA8;
+        m_Width = data.Width;
+        m_Height = data.Height;
+        m_Spec.InternalFormat = data.InternalFormat;
         CheckFormatSupport();
         vk::Format format = GetVulkanInternalFormat(m_Spec.InternalFormat);
 
         vk::Extent3D imageExtent;
-        imageExtent.width = width;
-        imageExtent.height = height;
+        imageExtent.width = m_Width;
+        imageExtent.height = m_Height;
         imageExtent.depth = 1;
 
         vk::ImageCreateInfo imageCreateInfo;
@@ -137,7 +130,7 @@ namespace Nebula::Graphics
         stagingBuffer = buffer;
         stagingBufferAllocation = stagingAllocation;
 
-        memcpy(stagingBufferAllocationInfo.pMappedData, data, imageSize);
+        memcpy(stagingBufferAllocationInfo.pMappedData, data.Data.data(), imageSize);
 
         vk::ImageMemoryBarrier2 imageBarrier;
         imageBarrier.sType = vk::StructureType::eImageMemoryBarrier2;
@@ -225,8 +218,6 @@ namespace Nebula::Graphics
         m_Sampler = m_Device->GetVKLogicalDevice().createSampler(samplerCreateInfo);
 
         m_Device->GetVMAAllocator().destroyBuffer(stagingBuffer, stagingBufferAllocation);
-
-        stbi_image_free(data);
     }
 
     VulkanTexture2D::VulkanTexture2D(Device* device, uint32_t width, uint32_t height, vk::Image swapchainImage,
