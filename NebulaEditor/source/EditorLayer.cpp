@@ -368,9 +368,9 @@ namespace Nebula {
         m_ContentBrowserPanel.OnImGuiRender();
 
         // TODO: Add frame time
-        if (m_ShowEngineSettingsWindow) EngineSettingsManager::ShowSettingsWindow();
-        if (m_ShowNebulaDebugWindow) Debug::ShowDebugWindow();
-        if (m_ShowImGuiDemoWindow) ImGui::ShowDemoWindow();
+        if (m_ShowEngineSettingsWindow) EngineSettingsManager::ShowSettingsWindow(&m_ShowEngineSettingsWindow);
+        if (m_ShowNebulaDebugWindow) Debug::ShowDebugWindow(&m_ShowNebulaDebugWindow);
+        if (m_ShowImGuiDemoWindow) ImGui::ShowDemoWindow(&m_ShowImGuiDemoWindow);
 
         if (IsFirstRender)
         {

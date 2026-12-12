@@ -8,9 +8,9 @@
 
 namespace Nebula
 {
-    void EngineSettingsManager::ShowSettingsWindow()
+    void EngineSettingsManager::ShowSettingsWindow(bool* p_open)
     {
-        ImGui::Begin("Engine Settings");
+        ImGui::Begin("Engine Settings", p_open);
         {
             FrameProfiler& profiler = Application::Get().GetFrameProfiler();
 

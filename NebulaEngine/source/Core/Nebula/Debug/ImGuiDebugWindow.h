@@ -2,7 +2,7 @@
 
 namespace Nebula::Debug
 {
-    void ShowDebugWindow();
+    void ShowDebugWindow(bool* p_open = nullptr);
 
     void ShowWindowsTab();
     void ShowMonitorsTab();

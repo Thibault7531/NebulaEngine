@@ -24,7 +24,7 @@ namespace Nebula
     {
     public:
         static EngineSettings& GetSettings() { return s_Settings; }
-        static void ShowSettingsWindow();
+        static void ShowSettingsWindow(bool* p_open = nullptr);
 
         static void SerializeSettings();
         static void DeserializeSettings();

@@ -8,9 +8,9 @@
 
 namespace Nebula::Debug
 {
-    void ShowDebugWindow()
+    void ShowDebugWindow(bool* p_open)
     {
-        ImGui::Begin(("Debug Window"));
+        ImGui::Begin("Debug Window", p_open);
         {
             ImGui::BeginTabBar("DebugWindowTabs");
             {
