@@ -87,6 +87,13 @@ namespace Nebula {
         });
 
         uint32_t imageSize = 16;
+        uint32_t titlebarIconSize = Platform::WindowManager::Get().GetMainWindow()->GetTitlebarHeight() - 2*ImGui::GetStyle().FramePadding.y;
+
+        AssetHandle<SVGAsset> playIconHandle(AssetManager::Get().ImportAsset("NebulaEditor://icons/play.svg"));
+        m_PlayIcon = AssetManager::Get().GetSVGTexture(playIconHandle, titlebarIconSize, titlebarIconSize);
+
+        AssetHandle<SVGAsset> stopIconHandle(AssetManager::Get().ImportAsset("NebulaEditor://icons/square.svg"));
+        m_StopIcon = AssetManager::Get().GetSVGTexture(stopIconHandle, titlebarIconSize, titlebarIconSize);
 
         AssetHandle<SVGAsset> closeIconHandle(AssetManager::Get().ImportAsset("NebulaEditor://icons/window-close-symbolic.svg"));
         m_CloseIcon = AssetManager::Get().GetSVGTexture(closeIconHandle, imageSize, imageSize);
@@ -123,18 +130,34 @@ namespace Nebula {
             DoesViewportFit = true;
         }
 
+        if (m_SceneState == SceneState::Play)
+        {
+            m_Scene->OnUpdate(ts);
+        }
+
+        // TODO: Move texture clearing in scene renderer
         commandBuffer->Begin();
         Ref<Graphics::RenderPass> renderPass = commandBuffer->CreateRenderPass(Application::Get().GetMainWindowSwapchain()->GetCurrentFrame(), true);
         renderPass->EndRenderPass();
         commandBuffer->End();
         Application::Get().GetDevice()->GetGraphicsQueue()->SubmitCommandBuffer(commandBuffer);
 
-        SceneRenderer::RenderSceneEditor(m_Scene, m_Camera, framebuffer);
+        if (m_SceneState == SceneState::Play)
+        {
+            SceneRenderer::RenderScene(m_Scene, framebuffer);
+        }
+        else
+        {
+            SceneRenderer::RenderSceneEditor(m_Scene, m_Camera, framebuffer);
+        }
     }
 
     void EditorLayer::OnEvent(Platform::Event &event)
     {
-        m_Camera.OnEvent(event);
+        if (m_SceneState == SceneState::Edit)
+        {
+            m_Camera.OnEvent(event);
+        }
 
         Platform::EventDispatcher dispatcher(event);
         dispatcher.Dispatch<Platform::KeyPressedEvent>(NB_BIND_EVENT_FN(EditorLayer::OnKeyPressedEvent));
@@ -151,142 +174,7 @@ namespace Nebula {
         ImGuiStyle& style = ImGui::GetStyle();
         style.WindowMinSize.x = 400.0f;
 
-        int32_t height = Platform::WindowManager::Get().GetMainWindow()->GetTitlebarHeight();
-        height -= GImGui->FontSize;
-        height /= 2;
-        ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, {0, static_cast<float>(height)});
-        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {0, 0});
-        ImGui::BeginMainMenuBar();
-        ImGui::PopStyleVar();
-        {
-#ifdef NB_PLATFORM_MACOS
-            ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 64);
-#endif
-
-            ImGui::BeginMenu("NebulaEditor", false);
-
-            std::pair<int32_t, int32_t> window_pos = { 0, 0 };
-            if (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable) window_pos = Platform::WindowManager::Get().GetMainWindow()->GetClientPos();
-
-            if (ImGui::BeginMenu("File")) {
-                if (ImGui::MenuItem("New Scene", "Ctrl+N")) NewScene();
-                if (ImGui::MenuItem("Open Scene...", "Ctrl+O")) OpenScene();
-                if (ImGui::MenuItem("Save Scene As...", "Ctrl+Shift+S")) SaveSceneAs();
-
-                ImGui::Separator();
-
-                if (ImGui::MenuItem("Settings", 0, m_ShowEngineSettingsWindow)) m_ShowEngineSettingsWindow = !m_ShowEngineSettingsWindow;
-
-                ImGui::Separator();
-
-                if (ImGui::MenuItem("Exit", "Alt + F4")) Application::Get().Shutdown();
-
-                ImGui::EndMenu();
-            }
-            glm::vec4 rect = {ImGui::GetItemRectMin().x - window_pos.first, ImGui::GetItemRectMin().y - window_pos.second, ImGui::GetItemRectMax().x - window_pos.first, ImGui::GetItemRectMax().y - window_pos.second};
-            m_TitleBarButtons.emplace_back(rect);
-
-            if (ImGui::BeginMenu("Theme"))
-            {
-                if (ImGui::MenuItem("Dark", 0, ImGuiLayer::s_ImGuiTheme == Platform::Theme::ThemeType::Dark && !ImGuiLayer::s_AutoTheme))
-                {
-                    ImGuiLayer::SetDarkTheme();
-                    ImGuiLayer::s_AutoTheme = false;
-                }
-                if (ImGui::MenuItem("Light", 0, ImGuiLayer::s_ImGuiTheme == Platform::Theme::ThemeType::Light && !ImGuiLayer::s_AutoTheme))
-                {
-                    ImGuiLayer::SetLightTheme();
-                    ImGuiLayer::s_AutoTheme = false;
-                }
-                if (ImGui::MenuItem("Auto", 0, ImGuiLayer::s_AutoTheme))
-                {
-                    ImGuiLayer::s_AutoTheme = true;
-                }
-                ImGui::EndMenu();
-            }
-            rect = {ImGui::GetItemRectMin().x - window_pos.first, ImGui::GetItemRectMin().y - window_pos.second, ImGui::GetItemRectMax().x - window_pos.first, ImGui::GetItemRectMax().y - window_pos.second};
-            m_TitleBarButtons.emplace_back(rect);
-
-            if (ImGui::BeginMenu("Debug"))
-            {
-                if (ImGui::MenuItem("Show Nebula Debug Window", 0, m_ShowNebulaDebugWindow)) m_ShowNebulaDebugWindow = !m_ShowNebulaDebugWindow;
-                if (ImGui::MenuItem("Show ImGui Demo Window", 0, m_ShowImGuiDemoWindow)) m_ShowImGuiDemoWindow = !m_ShowImGuiDemoWindow;
-                ImGui::EndMenu();
-            }
-            rect = {ImGui::GetItemRectMin().x - window_pos.first, ImGui::GetItemRectMin().y - window_pos.second, ImGui::GetItemRectMax().x - window_pos.first, ImGui::GetItemRectMax().y - window_pos.second};
-            m_TitleBarButtons.emplace_back(rect);
-
-            FrameProfiler& frameProfiler = Application::Get().GetFrameProfiler();
-            float contentRegionMax = ImGui::GetContentRegionMax().x;
-            std::string fpsText = std::format("{:.1f} FPS ({:.1f} ms)", frameProfiler.GetMetrics().averageFPS, frameProfiler.GetMetrics().frameTimeMS);
-            float textSize = ImGui::CalcTextSize(fpsText.c_str()).x;
-            ImGui::SetCursorPosX(contentRegionMax/2 - textSize/2);
-
-            ImGui::BeginDisabled();
-            ImGui::Text(fpsText.c_str());
-            ImGui::EndDisabled();
-
-#ifdef NB_PLATFORM_LINUX
-            ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, {0, 0});
-            ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0);
-
-            float titlabarHeight = Platform::WindowManager::Get().GetMainWindow()->GetTitlebarHeight();
-            ImDrawList* draw_list = ImGui::GetWindowDrawList();
-            int buttonAlpha = 25;
-            uint32_t buttonSize = 22;
-            uint32_t buttonSpacing = 5;
-            int buttonColor = ImGuiLayer::s_ImGuiTheme == Platform::Theme::ThemeType::Dark ? 255 : 0;
-            uint32_t textureSize = 16;
-            ImGui::SetCursorPosX(ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x - 3*titlabarHeight - 2*buttonSpacing);
-            float buttonPos = ImGui::GetCursorPosX();
-            if (ImGui::InvisibleButton("_", {titlabarHeight, titlabarHeight}, 0))
-            {
-                Platform::WindowManager::Get().GetMainWindow()->Minimize();
-            }
-            rect = {ImGui::GetItemRectMin().x - window_pos.first, ImGui::GetItemRectMin().y - window_pos.second, ImGui::GetItemRectMax().x - window_pos.first, ImGui::GetItemRectMax().y - window_pos.second};
-            m_TitleBarButtons.emplace_back(rect);
-            if (ImGui::IsItemHovered()) buttonAlpha = 50;
-            else buttonAlpha = 25;
-            draw_list->AddCircleFilled({ buttonPos + titlabarHeight / 2, titlabarHeight / 2 }, buttonSize / 2, ImColor(buttonColor, buttonColor, buttonColor, buttonAlpha), 16);
-            ImGui::SetCursorPos({buttonPos + titlabarHeight / 2 - textureSize / 2, (titlabarHeight - textureSize) /2});
-            ImGui::ImageWithBg(m_MinimizeIcon.get(), {static_cast<float>(textureSize), static_cast<float>(textureSize)}, {0, 0}, {1, 1}, {0, 0, 0, 0}, ImColor(buttonColor, buttonColor, buttonColor, 255));
-
-            buttonPos += titlabarHeight + buttonSpacing;
-            ImGui::SetCursorPosX(buttonPos);
-            if (ImGui::InvisibleButton("O", {titlabarHeight, titlabarHeight}, 0))
-            {
-                if (Platform::WindowManager::Get().GetMainWindow()->IsMaximized()) Platform::WindowManager::Get().GetMainWindow()->SetMaximized(false);
-                else Platform::WindowManager::Get().GetMainWindow()->SetMaximized(true);
-            }
-            rect = {ImGui::GetItemRectMin().x - window_pos.first, ImGui::GetItemRectMin().y - window_pos.second, ImGui::GetItemRectMax().x - window_pos.first, ImGui::GetItemRectMax().y - window_pos.second};
-            m_TitleBarButtons.emplace_back(rect);
-            if (ImGui::IsItemHovered()) buttonAlpha = 50;
-            else buttonAlpha = 25;
-            draw_list->AddCircleFilled({ buttonPos + titlabarHeight / 2, titlabarHeight / 2 }, buttonSize / 2, ImColor(buttonColor, buttonColor, buttonColor, buttonAlpha), 16);
-            ImGui::SetCursorPos({buttonPos + titlabarHeight / 2 - textureSize / 2, (titlabarHeight - textureSize) /2});
-            if (Platform::WindowManager::Get().GetMainWindow()->IsMaximized()) ImGui::ImageWithBg(m_RestoreIcon.get(), {static_cast<float>(textureSize), static_cast<float>(textureSize)}, {0, 0}, {1, 1}, {0, 0, 0, 0}, ImColor(buttonColor, buttonColor, buttonColor, 255));
-            else ImGui::ImageWithBg(m_MaximizeIcon.get(), {static_cast<float>(textureSize), static_cast<float>(textureSize)}, {0, 0}, {1, 1}, {0, 0, 0, 0}, ImColor(buttonColor, buttonColor, buttonColor, 255));
-
-            buttonPos += titlabarHeight + buttonSpacing;
-            ImGui::SetCursorPosX(buttonPos);
-            if (ImGui::InvisibleButton("X", {titlabarHeight, titlabarHeight}, 0))
-            {
-                Application::Get().Shutdown();
-            }
-            rect = {ImGui::GetItemRectMin().x - window_pos.first, ImGui::GetItemRectMin().y - window_pos.second, ImGui::GetItemRectMax().x - window_pos.first, ImGui::GetItemRectMax().y - window_pos.second};
-            m_TitleBarButtons.emplace_back(rect);
-            if (ImGui::IsItemHovered()) buttonAlpha = 50;
-            else buttonAlpha = 25;
-            draw_list->AddCircleFilled({ buttonPos + titlabarHeight / 2, titlabarHeight / 2 }, buttonSize / 2, ImColor(buttonColor, buttonColor, buttonColor, buttonAlpha), 16);
-            ImGui::SetCursorPos({buttonPos + titlabarHeight / 2 - textureSize / 2, (titlabarHeight - textureSize) /2});
-            ImGui::ImageWithBg(m_CloseIcon.get(), {static_cast<float>(textureSize), static_cast<float>(textureSize)}, {0, 0}, {1, 1}, {0, 0, 0, 0}, ImColor(buttonColor, buttonColor, buttonColor, 255));
-
-            ImGui::PopStyleVar();
-            ImGui::PopStyleVar();
-#endif
-        }
-        ImGui::EndMainMenuBar();
-        ImGui::PopStyleVar();
+        DrawUITitleBar();
 
         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {0.0f, 0.0f});
         ImGui::Begin("Scene");
@@ -414,6 +302,174 @@ namespace Nebula {
             SceneSerializer serializer(m_Scene);
             serializer.Serialize(path);
         });
+    }
+
+    void EditorLayer::DrawUITitleBar()
+    {
+        ImGuiIO& io = ImGui::GetIO();
+
+        int32_t height = Platform::WindowManager::Get().GetMainWindow()->GetTitlebarHeight();
+        height -= GImGui->FontSize;
+        height /= 2;
+        ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, {0, static_cast<float>(height)});
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {0, 0});
+        ImGui::BeginMainMenuBar();
+        ImGui::PopStyleVar();
+        {
+#ifdef NB_PLATFORM_MACOS
+            ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 64);
+#endif
+
+            ImGui::BeginMenu("NebulaEditor", false);
+
+            std::pair<int32_t, int32_t> window_pos = { 0, 0 };
+            if (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable) window_pos = Platform::WindowManager::Get().GetMainWindow()->GetClientPos();
+
+            if (ImGui::BeginMenu("File")) {
+                if (ImGui::MenuItem("New Scene", "Ctrl+N")) NewScene();
+                if (ImGui::MenuItem("Open Scene...", "Ctrl+O")) OpenScene();
+                if (ImGui::MenuItem("Save Scene As...", "Ctrl+Shift+S")) SaveSceneAs();
+
+                ImGui::Separator();
+
+                if (ImGui::MenuItem("Settings", 0, m_ShowEngineSettingsWindow)) m_ShowEngineSettingsWindow = !m_ShowEngineSettingsWindow;
+
+                ImGui::Separator();
+
+                if (ImGui::MenuItem("Exit", "Alt + F4")) Application::Get().Shutdown();
+
+                ImGui::EndMenu();
+            }
+            glm::vec4 rect = {ImGui::GetItemRectMin().x - window_pos.first, ImGui::GetItemRectMin().y - window_pos.second, ImGui::GetItemRectMax().x - window_pos.first, ImGui::GetItemRectMax().y - window_pos.second};
+            m_TitleBarButtons.emplace_back(rect);
+
+            if (ImGui::BeginMenu("Theme"))
+            {
+                if (ImGui::MenuItem("Dark", 0, ImGuiLayer::s_ImGuiTheme == Platform::Theme::ThemeType::Dark && !ImGuiLayer::s_AutoTheme))
+                {
+                    ImGuiLayer::SetDarkTheme();
+                    ImGuiLayer::s_AutoTheme = false;
+                }
+                if (ImGui::MenuItem("Light", 0, ImGuiLayer::s_ImGuiTheme == Platform::Theme::ThemeType::Light && !ImGuiLayer::s_AutoTheme))
+                {
+                    ImGuiLayer::SetLightTheme();
+                    ImGuiLayer::s_AutoTheme = false;
+                }
+                if (ImGui::MenuItem("Auto", 0, ImGuiLayer::s_AutoTheme))
+                {
+                    ImGuiLayer::s_AutoTheme = true;
+                }
+                ImGui::EndMenu();
+            }
+            rect = {ImGui::GetItemRectMin().x - window_pos.first, ImGui::GetItemRectMin().y - window_pos.second, ImGui::GetItemRectMax().x - window_pos.first, ImGui::GetItemRectMax().y - window_pos.second};
+            m_TitleBarButtons.emplace_back(rect);
+
+            if (ImGui::BeginMenu("Debug"))
+            {
+                if (ImGui::MenuItem("Show Nebula Debug Window", 0, m_ShowNebulaDebugWindow)) m_ShowNebulaDebugWindow = !m_ShowNebulaDebugWindow;
+                if (ImGui::MenuItem("Show ImGui Demo Window", 0, m_ShowImGuiDemoWindow)) m_ShowImGuiDemoWindow = !m_ShowImGuiDemoWindow;
+                ImGui::EndMenu();
+            }
+            rect = {ImGui::GetItemRectMin().x - window_pos.first, ImGui::GetItemRectMin().y - window_pos.second, ImGui::GetItemRectMax().x - window_pos.first, ImGui::GetItemRectMax().y - window_pos.second};
+            m_TitleBarButtons.emplace_back(rect);
+
+            ImDrawList* draw_list = ImGui::GetWindowDrawList();
+            float contentRegionMax = ImGui::GetContentRegionMax().x;
+
+            float rounding = ImGui::GetStyle().FrameRounding;
+            float titlebarHeight = Platform::WindowManager::Get().GetMainWindow()->GetTitlebarHeight();
+            int bgColor = ImGuiLayer::s_ImGuiTheme == Platform::Theme::ThemeType::Dark ? 255 : 0;
+            ImColor buttonColor = m_SceneState == SceneState::Play ? ImColor(255, 255, 255, 255) : ImColor(0, 150, 0, 255);
+            uint32_t selectedAlpha = 25;
+            ImGui::SetCursorPosX(contentRegionMax/2 - titlebarHeight);
+            float buttonPos = ImGui::GetCursorPosX();
+            uint32_t buttonSize = titlebarHeight - 2*ImGui::GetStyle().FramePadding.y;
+            if (ImGui::InvisibleButton("Play", {titlebarHeight, titlebarHeight}, 0))
+            {
+                if (m_SceneState == SceneState::Edit) m_SceneState = SceneState::Play;
+            }
+            rect = {ImGui::GetItemRectMin().x - window_pos.first, ImGui::GetItemRectMin().y - window_pos.second, ImGui::GetItemRectMax().x - window_pos.first, ImGui::GetItemRectMax().y - window_pos.second};
+            m_TitleBarButtons.emplace_back(rect);
+            if (ImGui::IsItemHovered()) selectedAlpha = 25;
+            else selectedAlpha = 0;
+            ImColor buttonBgColor = m_SceneState == SceneState::Play ? ImColor(0, 128, 0, 255) : ImColor(bgColor, bgColor, bgColor, selectedAlpha);
+            draw_list->AddRectFilled({rect.x + 4, rect.y + 4}, {rect.z - 4, rect.w - 4}, buttonBgColor, rounding);
+            ImGui::SetCursorPos({buttonPos + titlebarHeight / 2 - buttonSize / 2, (titlebarHeight - buttonSize) /2});
+            ImGui::ImageWithBg(m_PlayIcon.get(), {static_cast<float>(buttonSize), static_cast<float>(buttonSize)}, {0, 0}, {1, 1}, {0, 0, 0, 0}, buttonColor);
+
+            buttonColor = m_SceneState == SceneState::Play ? ImColor(255, 255, 255, 255) : ImColor(200, 0, 0, 100);
+            buttonPos = ImGui::GetCursorPosX();
+            if (ImGui::InvisibleButton("Stop", {titlebarHeight, titlebarHeight}, 0))
+            {
+                if (m_SceneState == SceneState::Play) m_SceneState = SceneState::Edit;
+            }
+            rect = {ImGui::GetItemRectMin().x - window_pos.first, ImGui::GetItemRectMin().y - window_pos.second, ImGui::GetItemRectMax().x - window_pos.first, ImGui::GetItemRectMax().y - window_pos.second};
+            m_TitleBarButtons.emplace_back(rect);
+            if (ImGui::IsItemHovered()) selectedAlpha = 25;
+            else selectedAlpha = 0;
+            buttonBgColor = m_SceneState == SceneState::Play ? ImColor(200, 0, 0, 255 - 3*selectedAlpha) : ImColor(bgColor, bgColor, bgColor, 0);
+            draw_list->AddRectFilled({rect.x + 4, rect.y + 4}, {rect.z - 4, rect.w - 4}, buttonBgColor, rounding);
+            ImGui::SetCursorPos({buttonPos + titlebarHeight / 2 - buttonSize / 2, (titlebarHeight - buttonSize) /2});
+            ImGui::ImageWithBg(m_StopIcon.get(), {static_cast<float>(buttonSize), static_cast<float>(buttonSize)}, {0, 0}, {1, 1}, {0, 0, 0, 0}, buttonColor);
+
+#ifdef NB_PLATFORM_LINUX
+            ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, {0, 0});
+            ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0);
+
+            int buttonAlpha = 25;
+            buttonSize = 22;
+            uint32_t buttonSpacing = 5;
+            uint32_t textureSize = 16;
+            ImGui::SetCursorPosX(ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x - 3*titlebarHeight - 2*buttonSpacing);
+            buttonPos = ImGui::GetCursorPosX();
+            if (ImGui::InvisibleButton("_", {titlebarHeight, titlebarHeight}, 0))
+            {
+                Platform::WindowManager::Get().GetMainWindow()->Minimize();
+            }
+            rect = {ImGui::GetItemRectMin().x - window_pos.first, ImGui::GetItemRectMin().y - window_pos.second, ImGui::GetItemRectMax().x - window_pos.first, ImGui::GetItemRectMax().y - window_pos.second};
+            m_TitleBarButtons.emplace_back(rect);
+            if (ImGui::IsItemHovered()) buttonAlpha = 50;
+            else buttonAlpha = 25;
+            draw_list->AddCircleFilled({ buttonPos + titlebarHeight / 2, titlebarHeight / 2 }, buttonSize / 2, ImColor(bgColor, bgColor, bgColor, buttonAlpha), 16);
+            ImGui::SetCursorPos({buttonPos + titlebarHeight / 2 - textureSize / 2, (titlebarHeight - textureSize) /2});
+            ImGui::ImageWithBg(m_MinimizeIcon.get(), {static_cast<float>(textureSize), static_cast<float>(textureSize)}, {0, 0}, {1, 1}, {0, 0, 0, 0}, ImColor(bgColor, bgColor, bgColor, 255));
+
+            buttonPos += titlebarHeight + buttonSpacing;
+            ImGui::SetCursorPosX(buttonPos);
+            if (ImGui::InvisibleButton("O", {titlebarHeight, titlebarHeight}, 0))
+            {
+                if (Platform::WindowManager::Get().GetMainWindow()->IsMaximized()) Platform::WindowManager::Get().GetMainWindow()->SetMaximized(false);
+                else Platform::WindowManager::Get().GetMainWindow()->SetMaximized(true);
+            }
+            rect = {ImGui::GetItemRectMin().x - window_pos.first, ImGui::GetItemRectMin().y - window_pos.second, ImGui::GetItemRectMax().x - window_pos.first, ImGui::GetItemRectMax().y - window_pos.second};
+            m_TitleBarButtons.emplace_back(rect);
+            if (ImGui::IsItemHovered()) buttonAlpha = 50;
+            else buttonAlpha = 25;
+            draw_list->AddCircleFilled({ buttonPos + titlebarHeight / 2, titlebarHeight / 2 }, buttonSize / 2, ImColor(bgColor, bgColor, bgColor, buttonAlpha), 16);
+            ImGui::SetCursorPos({buttonPos + titlebarHeight / 2 - textureSize / 2, (titlebarHeight - textureSize) /2});
+            if (Platform::WindowManager::Get().GetMainWindow()->IsMaximized()) ImGui::ImageWithBg(m_RestoreIcon.get(), {static_cast<float>(textureSize), static_cast<float>(textureSize)}, {0, 0}, {1, 1}, {0, 0, 0, 0}, ImColor(bgColor, bgColor, bgColor, 255));
+            else ImGui::ImageWithBg(m_MaximizeIcon.get(), {static_cast<float>(textureSize), static_cast<float>(textureSize)}, {0, 0}, {1, 1}, {0, 0, 0, 0}, ImColor(bgColor, bgColor, bgColor, 255));
+
+            buttonPos += titlebarHeight + buttonSpacing;
+            ImGui::SetCursorPosX(buttonPos);
+            if (ImGui::InvisibleButton("X", {titlebarHeight, titlebarHeight}, 0))
+            {
+                Application::Get().Shutdown();
+            }
+            rect = {ImGui::GetItemRectMin().x - window_pos.first, ImGui::GetItemRectMin().y - window_pos.second, ImGui::GetItemRectMax().x - window_pos.first, ImGui::GetItemRectMax().y - window_pos.second};
+            m_TitleBarButtons.emplace_back(rect);
+            if (ImGui::IsItemHovered()) buttonAlpha = 50;
+            else buttonAlpha = 25;
+            draw_list->AddCircleFilled({ buttonPos + titlebarHeight / 2, titlebarHeight / 2 }, buttonSize / 2, ImColor(bgColor, bgColor, bgColor, buttonAlpha), 16);
+            ImGui::SetCursorPos({buttonPos + titlebarHeight / 2 - textureSize / 2, (titlebarHeight - textureSize) /2});
+            ImGui::ImageWithBg(m_CloseIcon.get(), {static_cast<float>(textureSize), static_cast<float>(textureSize)}, {0, 0}, {1, 1}, {0, 0, 0, 0}, ImColor(bgColor, bgColor, bgColor, 255));
+
+            ImGui::PopStyleVar();
+            ImGui::PopStyleVar();
+#endif
+        }
+        ImGui::EndMainMenuBar();
+        ImGui::PopStyleVar();
     }
 
     bool EditorLayer::OnKeyPressedEvent(const Platform::KeyPressedEvent& event)

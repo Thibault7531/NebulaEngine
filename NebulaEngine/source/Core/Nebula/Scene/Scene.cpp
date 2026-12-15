@@ -17,7 +17,7 @@ namespace Nebula
         m_Registry.clear();
     }
 
-    void Scene::OnUpdateRuntime(Timestep ts)
+    void Scene::OnUpdate(Timestep ts)
     {
         {
             m_Registry.view<NativeScriptComponent>().each([=, this](auto entity, auto& nsc)

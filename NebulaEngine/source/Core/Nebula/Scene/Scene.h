@@ -15,7 +15,7 @@ namespace Nebula
         Scene();
         ~Scene();
 
-        void OnUpdateRuntime(Timestep ts);
+        void OnUpdate(Timestep ts);
         void OnViewportResize(uint32_t width, uint32_t height);
 
         Entity CreateEntity(const std::string& name = "Unnamed Entity");

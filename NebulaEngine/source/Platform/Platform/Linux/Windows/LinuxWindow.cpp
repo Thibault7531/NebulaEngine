@@ -133,7 +133,7 @@ namespace Nebula::Platform
 
     int32_t LinuxWindow::GetTitlebarHeight() const
     {
-        return 32;
+        return 36;
     }
 
     void LinuxWindow::SetMousePos(int32_t x, int32_t y) const

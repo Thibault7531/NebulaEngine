@@ -19,6 +19,12 @@ namespace Nebula {
 
             VFS::Mount("NebulaEditor://", Nebula::Platform::Files::GetResourcesPath() / "assets" / NB_PLATFORM_APP_NAME);
             m_EditorLayer = new EditorLayer();
+
+            if (!std::filesystem::exists(Platform::Files::GetUserDataPath() / "imgui.ini"))
+            {
+                ImGui::LoadIniSettingsFromDisk((Platform::Files::GetResourcesPath() / "assets" / NB_PLATFORM_APP_NAME / "DefaultDocking.ini").string().c_str());
+            }
+
             PushLayer(m_EditorLayer);
         }
         ~NebulaEditor() override

@@ -168,7 +168,7 @@ namespace Nebula
 
             float buttonSize = ImGui::GetFrameHeight();
             ImGui::BeginDisabled(m_CurrentHistoryIndex == 0);
-            if (ImGui::ImageButton("NavBack", m_LeftArrowIcon.get(), ImVec2(m_IconSize, m_IconSize)))
+            if (ImGui::ImageButton("NavBack", m_LeftArrowIcon.get(), ImVec2(m_IconSize, m_IconSize), ImVec2(0, 0), ImVec2(1, 1), ImVec4(0, 0, 0, 0), ImVec4(0.5, 0.5, 0.5, 1)))
             {
                 m_CurrentDirectory = m_History[--m_CurrentHistoryIndex];
             }
@@ -177,7 +177,7 @@ namespace Nebula
             ImGui::SameLine();
 
             ImGui::BeginDisabled(m_CurrentHistoryIndex == m_History.size() - 1);
-            if (ImGui::ImageButton("NavForward", m_RightArrowIcon.get(), ImVec2(m_IconSize, m_IconSize)))
+            if (ImGui::ImageButton("NavForward", m_RightArrowIcon.get(), ImVec2(m_IconSize, m_IconSize), ImVec2(0, 0), ImVec2(1, 1), ImVec4(0, 0, 0, 0), ImVec4(0.5, 0.5, 0.5, 1)))
             {
                 m_CurrentDirectory = m_History[++m_CurrentHistoryIndex];
             }
@@ -186,7 +186,7 @@ namespace Nebula
             ImGui::SameLine();
 
             ImGui::BeginDisabled(!m_CurrentDirectory.has_parent_path());
-            if (ImGui::ImageButton("NavUp", m_TopArrowIcon.get(), ImVec2(m_IconSize, m_IconSize)))
+            if (ImGui::ImageButton("NavUp", m_TopArrowIcon.get(), ImVec2(m_IconSize, m_IconSize), ImVec2(0, 0), ImVec2(1, 1), ImVec4(0, 0, 0, 0), ImVec4(0.5, 0.5, 0.5, 1)))
             {
                 if (m_CurrentDirectory.parent_path() != m_CurrentDirectory)
                 {
@@ -266,7 +266,7 @@ namespace Nebula
         ImGui::BeginGroup();
 
         SetAssetCardColors();
-        ImGui::ImageButton("##thumb", thumbnail.get(), ImVec2(thumbnailSize, thumbnailSize));
+        ImGui::ImageButton("##thumb", thumbnail.get(), ImVec2(thumbnailSize, thumbnailSize), ImVec2(0, 0), ImVec2(1, 1), ImVec4(0, 0, 0, 0), ImVec4(0.5, 0.5, 0.5, 1));
         ResetAssetCardColors();
         SetDragDropSource(dirEntry.path(), thumbnail);
 

@@ -31,6 +31,8 @@ namespace Nebula {
         void SaveSceneAs();
 
     private:
+        void DrawUITitleBar();
+
         bool OnKeyPressedEvent(const Platform::KeyPressedEvent& event);
         bool OnMouseButtonPressedEvent(const Platform::MouseButtonPressedEvent& event);
 
@@ -48,6 +50,13 @@ namespace Nebula {
 
         EditorCamera m_Camera;
 
+        enum class SceneState
+        {
+            Edit = 0,
+            Play = 1
+        };
+        SceneState m_SceneState = SceneState::Edit;
+
         Ref<Scene> m_Scene;
         int m_GizmoOperation = -1;
 
@@ -62,7 +71,8 @@ namespace Nebula {
         bool m_ShowNebulaDebugWindow = false;
         bool m_ShowImGuiDemoWindow = false;
 
-
+        AssetRef<Graphics::Texture2D> m_PlayIcon;
+        AssetRef<Graphics::Texture2D> m_StopIcon;
         AssetRef<Graphics::Texture2D> m_CloseIcon;
         AssetRef<Graphics::Texture2D> m_MaximizeIcon;
         AssetRef<Graphics::Texture2D> m_RestoreIcon;
