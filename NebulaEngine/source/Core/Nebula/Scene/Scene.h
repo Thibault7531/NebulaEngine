@@ -1,5 +1,6 @@
 #pragma once
 
+#include <box2d/box2d.h>
 #include <entt/entt.hpp>
 
 #include "Nebula/CoreSystems/Core/Timestep.h"
@@ -12,9 +13,11 @@ namespace Nebula
     class Scene : public RefCounted
     {
     public:
-        Scene();
-        ~Scene();
+        Scene() = default;
+        virtual ~Scene();
 
+        void OnStart();
+        void OnStop();
         void OnUpdate(Timestep ts);
         void OnViewportResize(uint32_t width, uint32_t height);
 
@@ -32,6 +35,8 @@ namespace Nebula
         entt::registry m_Registry;
 
         uint32_t m_viewportWidth = 0, m_viewportHeight = 0;
+
+        b2WorldId m_PhysicsWorld;
 
         friend class Entity;
         friend class SceneSerializer;

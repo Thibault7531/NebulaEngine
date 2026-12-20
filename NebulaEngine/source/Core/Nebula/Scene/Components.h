@@ -82,4 +82,31 @@ namespace Nebula
         }
     };
 
+    struct RigidBody2DComponent
+    {
+        enum class BodyType { Static = 0, Dynamic, Kinematic };
+        BodyType Type = BodyType::Static;
+        bool FixedRotation = false;
+
+        b2BodyId Body;
+
+        RigidBody2DComponent() = default;
+        RigidBody2DComponent(const RigidBody2DComponent&) = default;
+    };
+
+    struct BoxCollider2DComponent
+    {
+        glm::vec2 Offset{0.0f};
+        glm::vec2 Size{0.5f};
+
+        float Density = 1.0f;
+        float Friction = 0.5f;
+        float Restitution = 0.0f;
+
+        b2ShapeId Shape;
+
+        BoxCollider2DComponent() = default;
+        BoxCollider2DComponent(const BoxCollider2DComponent&) = default;
+    };
+
 }

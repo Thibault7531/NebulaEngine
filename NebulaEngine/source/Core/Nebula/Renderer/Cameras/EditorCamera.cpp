@@ -7,6 +7,7 @@
 #define GLM_ENABLE_EXPERIMENTAL
 #include <gtx/quaternion.hpp>
 
+#include "Nebula/Graphics/Core/RendererAPI.h"
 #include "Platform/Nebula/CoreSystems/Input/Input.h"
 
 namespace Nebula
@@ -141,6 +142,13 @@ namespace Nebula
 
     void EditorCamera::RecalculateProjectionMatrix()
     {
-        m_ProjectionMatrix = glm::perspective(m_VerticalFOV, m_AspectRatio, m_NearClip, m_FarClip);
+        if (Graphics::RendererAPI::GetAPI() == Platform::GraphicsAPI::Vulkan)
+        {
+            m_ProjectionMatrix = glm::perspectiveRH_ZO(m_VerticalFOV, m_AspectRatio, m_NearClip, m_FarClip);
+        }
+        else
+        {
+            m_ProjectionMatrix = glm::perspective(m_VerticalFOV, m_AspectRatio, m_NearClip, m_FarClip);
+        }
     }
 }

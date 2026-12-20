@@ -40,7 +40,14 @@ namespace Nebula
     {
         NB_PROFILE_FUNCTION();
 
-        m_ProjectionMatrix = glm::perspective(m_FOV, m_AspectRatio, 0.1f, 100.0f);
+        if (Graphics::RendererAPI::GetAPI() == Platform::GraphicsAPI::Vulkan)
+        {
+            m_ProjectionMatrix = glm::perspectiveRH_ZO(m_FOV, m_AspectRatio, 0.1f, 100.0f);
+        }
+        else
+        {
+            m_ProjectionMatrix = glm::perspective(m_FOV, m_AspectRatio, 0.1f, 100.0f);
+        }
         m_ViewProjectionMatrix = m_ProjectionMatrix * m_ViewMatrix;
     }
 

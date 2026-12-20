@@ -13,6 +13,10 @@ else ()
     set_property(TARGET assimp PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
 endif ()
 
+# Box2D
+
+add_subdirectory(Box2D)
+
 # cppwinrt
 
 add_subdirectory(winrt)

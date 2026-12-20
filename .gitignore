@@ -17,6 +17,7 @@
 /bin-int
 /build
 #/cmake*
+/cmake-build*
 /out
 /winrt
 

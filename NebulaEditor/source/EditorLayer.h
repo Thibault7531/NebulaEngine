@@ -29,6 +29,8 @@ namespace Nebula {
         void OpenScene();
         void OpenScene(const std::filesystem::path& path);
         void SaveSceneAs();
+        void PlayScene();
+        void StopScene();
 
     private:
         void DrawUITitleBar();

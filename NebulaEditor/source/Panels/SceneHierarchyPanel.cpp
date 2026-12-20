@@ -4,6 +4,7 @@
 #include <imgui_internal.h>
 #include <gtc/type_ptr.hpp>
 
+#include "../../../NebulaEngine/vendor/magic_enum/include/magic_enum/magic_enum.hpp"
 #include "Nebula/CoreSystems/Application/Application.h"
 #include "Nebula/ImGui/ImGuiLayer.h"
 #include "Nebula/Scene/Components.h"
@@ -222,15 +223,27 @@ namespace Nebula
 
         if (ImGui::BeginPopup("AddComponent"))
         {
-            if (ImGui::MenuItem("Camera"))
+            if (!entity.HasComponent<CameraComponent>() && ImGui::MenuItem("Camera"))
             {
                 m_SelectedEntity.AddComponent<CameraComponent>();
                 ImGui::CloseCurrentPopup();
             }
 
-            if (ImGui::MenuItem("Sprite Renderer"))
+            if (!entity.HasComponent<SpriteRendererComponent>() && ImGui::MenuItem("Sprite Renderer"))
             {
                 m_SelectedEntity.AddComponent<SpriteRendererComponent>();
+                ImGui::CloseCurrentPopup();
+            }
+
+            if (!entity.HasComponent<RigidBody2DComponent>() && ImGui::MenuItem("Rigid Body 2D"))
+            {
+                m_SelectedEntity.AddComponent<RigidBody2DComponent>();
+                ImGui::CloseCurrentPopup();
+            }
+
+            if (!entity.HasComponent<BoxCollider2DComponent>() && ImGui::MenuItem("Box Collider 2D"))
+            {
+                m_SelectedEntity.AddComponent<BoxCollider2DComponent>();
                 ImGui::CloseCurrentPopup();
             }
 
@@ -333,6 +346,34 @@ namespace Nebula
                 ImGui::EndDragDropTarget();
             }
             ImGui::DragFloat("Tiling factor", &component.TilingFactor);
+        });
+
+        DrawComponent<RigidBody2DComponent>("Rigid Body 2D", entity, [](RigidBody2DComponent& component)
+        {
+            if (ImGui::BeginCombo("Body type", magic_enum::enum_name(component.Type).data()))
+            {
+                for (auto type : magic_enum::enum_values<RigidBody2DComponent::BodyType>())
+                {
+                    bool isSelected = (component.Type == type);
+                    if (ImGui::Selectable(magic_enum::enum_name(type).data(), isSelected))
+                    {
+                        component.Type = type;
+                    }
+
+                    if (isSelected) ImGui::SetItemDefaultFocus();
+                }
+                ImGui::EndCombo();
+            }
+            ImGui::Checkbox("Fixed rotation", &component.FixedRotation);
+        });
+
+        DrawComponent<BoxCollider2DComponent>("Box Collider 2D", entity, [](BoxCollider2DComponent& component)
+        {
+            ImGui::DragFloat2("Offset", glm::value_ptr(component.Offset), 0.01f);
+            ImGui::DragFloat2("Size", glm::value_ptr(component.Size), 0.01f);
+            ImGui::DragFloat("Density", &component.Density, 0.01f);
+            ImGui::DragFloat("Friction", &component.Friction, 0.01f);
+            ImGui::DragFloat("Restitution", &component.Restitution, 0.01f);
         });
     }
 

@@ -62,6 +62,7 @@ target_include_directories(NebulaEditor PRIVATE
         ../NebulaEngine/source/Core
         ../NebulaEngine/vendor/Assimp/include
         ${CMAKE_BINARY_DIR}/NebulaEngine/vendor/Assimp/include
+                           ../NebulaEngine/vendor/Box2D/include
         ../NebulaEngine/vendor/spdlog/include
         ../NebulaEngine/vendor/SDL3/include/SDL3
         ../NebulaEngine/vendor/SDL3/include

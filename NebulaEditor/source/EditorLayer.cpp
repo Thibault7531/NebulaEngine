@@ -284,6 +284,8 @@ namespace Nebula {
 
             SceneSerializer serializer(m_Scene);
             serializer.Deserialize(path);
+
+            if (m_SceneState == SceneState::Play) m_Scene->OnStart();
         });
     }
 
@@ -293,6 +295,8 @@ namespace Nebula {
 
         SceneSerializer serializer(m_Scene);
         serializer.Deserialize(path.string());
+
+        if (m_SceneState == SceneState::Play) m_Scene->OnStart();
     }
 
     void EditorLayer::SaveSceneAs()
@@ -302,6 +306,24 @@ namespace Nebula {
             SceneSerializer serializer(m_Scene);
             serializer.Serialize(path);
         });
+    }
+
+    void EditorLayer::PlayScene()
+    {
+        if (m_SceneState == SceneState::Edit)
+        {
+            m_SceneState = SceneState::Play;
+            m_Scene->OnStart();
+        }
+    }
+
+    void EditorLayer::StopScene()
+    {
+        if (m_SceneState == SceneState::Play)
+        {
+            m_SceneState = SceneState::Edit;
+            m_Scene->OnStop();
+        }
     }
 
     void EditorLayer::DrawUITitleBar()
@@ -386,7 +408,7 @@ namespace Nebula {
             uint32_t buttonSize = titlebarHeight - 2*ImGui::GetStyle().FramePadding.y;
             if (ImGui::InvisibleButton("Play", {titlebarHeight, titlebarHeight}, 0))
             {
-                if (m_SceneState == SceneState::Edit) m_SceneState = SceneState::Play;
+                PlayScene();
             }
             rect = {ImGui::GetItemRectMin().x - window_pos.first, ImGui::GetItemRectMin().y - window_pos.second, ImGui::GetItemRectMax().x - window_pos.first, ImGui::GetItemRectMax().y - window_pos.second};
             m_TitleBarButtons.emplace_back(rect);
@@ -401,7 +423,7 @@ namespace Nebula {
             buttonPos = ImGui::GetCursorPosX();
             if (ImGui::InvisibleButton("Stop", {titlebarHeight, titlebarHeight}, 0))
             {
-                if (m_SceneState == SceneState::Play) m_SceneState = SceneState::Edit;
+                StopScene();
             }
             rect = {ImGui::GetItemRectMin().x - window_pos.first, ImGui::GetItemRectMin().y - window_pos.second, ImGui::GetItemRectMax().x - window_pos.first, ImGui::GetItemRectMax().y - window_pos.second};
             m_TitleBarButtons.emplace_back(rect);

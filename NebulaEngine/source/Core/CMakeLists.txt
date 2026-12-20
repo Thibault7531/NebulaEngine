@@ -78,6 +78,7 @@ target_precompile_headers(Nebula PUBLIC ../nbpch.h)
 target_link_libraries(Nebula PRIVATE
                       Nebula-Platform
                       assimp::assimp
+                      box2d
                       EnTT::EnTT
                       ImGui
                       ImGuizmo
@@ -92,6 +93,7 @@ target_include_directories(Nebula PRIVATE
                            ../../vendor
                            ../../vendor/Assimp/include
                            ${CMAKE_BINARY_DIR}/NebulaEngine/vendor/Assimp/include
+                           ../../vendor/Box2D/include
                            ../../vendor/entt/single_include
                            ../../vendor/glm
                            ../../vendor/glm/glm

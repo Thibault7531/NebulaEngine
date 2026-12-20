@@ -6,9 +6,31 @@
 
 #include "Components.h"
 #include "Entity.h"
+#include "magic_enum/magic_enum.hpp"
 
 namespace YAML
 {
+    template<>
+    struct convert<glm::vec2>
+    {
+        static Node encode(const glm::vec2& rhs)
+        {
+            Node node;
+            node.push_back(rhs.x);
+            node.push_back(rhs.y);
+            return node;
+        }
+
+        static bool decode(const Node& node, glm::vec2& rhs)
+        {
+            if (!node.IsSequence() || node.size() != 2)
+                return false;
+
+            rhs.x = node[0].as<float>();
+            rhs.y = node[1].as<float>();
+            return true;
+        }
+    };
 
     template<>
     struct convert<glm::vec3>
@@ -64,6 +86,13 @@ namespace YAML
 
 namespace Nebula
 {
+
+    YAML::Emitter& operator<<(YAML::Emitter& out, const glm::vec2& v)
+    {
+        out << YAML::Flow;
+        out << YAML::BeginSeq << v.x << v.y << YAML::EndSeq;
+        return out;
+    }
 
     YAML::Emitter& operator<<(YAML::Emitter& out, const glm::vec3& v)
     {
@@ -177,6 +206,25 @@ namespace Nebula
                     cc.Primary = cameraComponent["Primary"].as<bool>();
                     cc.FixedAspectRatio = cameraComponent["FixedAspectRatio"].as<bool>();
                 }
+
+                auto rigidBody2DComponent = entity["RigidBody2DComponent"];
+                if (rigidBody2DComponent)
+                {
+                    auto& rbc = deserializedEntity.AddComponent<RigidBody2DComponent>();
+                    rbc.Type = magic_enum::enum_cast<RigidBody2DComponent::BodyType>(rigidBody2DComponent["Type"].as<std::string>()).value_or(RigidBody2DComponent::BodyType::Static);
+                    rbc.FixedRotation = rigidBody2DComponent["FixedRotation"].as<bool>();
+                }
+
+                auto boxCollider2DComponent = entity["BoxCollider2DComponent"];
+                if (boxCollider2DComponent)
+                {
+                    auto& bcc = deserializedEntity.AddComponent<BoxCollider2DComponent>();
+                    bcc.Offset = boxCollider2DComponent["Offset"].as<glm::vec2>();
+                    bcc.Size = boxCollider2DComponent["Size"].as<glm::vec2>();
+                    bcc.Density = boxCollider2DComponent["Density"].as<float>();
+                    bcc.Friction = boxCollider2DComponent["Friction"].as<float>();
+                    bcc.Restitution = boxCollider2DComponent["Restitution"].as<float>();
+                }
             }
         }
 
@@ -249,6 +297,31 @@ namespace Nebula
 
                     out << YAML::Key << "Primary" << YAML::Value << cc.Primary;
                     out << YAML::Key << "FixedAspectRatio" << YAML::Value << cc.FixedAspectRatio;
+                }
+                out << YAML::EndMap;
+            }
+
+            if (entity.HasComponent<RigidBody2DComponent>())
+            {
+                out << YAML::Key << "RigidBody2DComponent" << YAML::BeginMap;
+                {
+                    auto& rbc = entity.GetComponent<RigidBody2DComponent>();
+                    out << YAML::Key << "Type" << YAML::Value << magic_enum::enum_name(rbc.Type);
+                    out << YAML::Key << "FixedRotation" << YAML::Value << rbc.FixedRotation;
+                }
+                out << YAML::EndMap;
+            }
+
+            if (entity.HasComponent<BoxCollider2DComponent>())
+            {
+                out << YAML::Key << "BoxCollider2DComponent" << YAML::BeginMap;
+                {
+                    auto& bcc = entity.GetComponent<BoxCollider2DComponent>();
+                    out << YAML::Key << "Offset" << YAML::Value << bcc.Offset;
+                    out << YAML::Key << "Size" << YAML::Value << bcc.Size;
+                    out << YAML::Key << "Density" << YAML::Value << bcc.Density;
+                    out << YAML::Key << "Friction" << YAML::Value << bcc.Friction;
+                    out << YAML::Key << "Restitution" << YAML::Value << bcc.Restitution;
                 }
                 out << YAML::EndMap;
             }

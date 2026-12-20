@@ -1,6 +1,7 @@
 #include "SceneCamera.h"
 
 #include "ext/matrix_clip_space.hpp"
+#include "Platform/Metal3/Metal3VertexArray.h"
 
 namespace Nebula
 {
@@ -45,12 +46,26 @@ namespace Nebula
         {
             case ProjectionType::Orthographic:
                 {
-                    m_ProjectionMatrix = glm::ortho(-.5f * m_AspectRatio * m_OrthographicSize, .5f * m_AspectRatio * m_OrthographicSize, -.5f * m_OrthographicSize, .5f * m_OrthographicSize, m_OrthographicNear, m_OrthographicFar);
+                    if (Graphics::RendererAPI::GetAPI() == Platform::GraphicsAPI::Vulkan)
+                    {
+                        m_ProjectionMatrix = glm::orthoRH_ZO(-.5f * m_AspectRatio * m_OrthographicSize, .5f * m_AspectRatio * m_OrthographicSize, -.5f * m_OrthographicSize, .5f * m_OrthographicSize, m_OrthographicNear, m_OrthographicFar);
+                    }
+                    else
+                    {
+                        m_ProjectionMatrix = glm::ortho(-.5f * m_AspectRatio * m_OrthographicSize, .5f * m_AspectRatio * m_OrthographicSize, -.5f * m_OrthographicSize, .5f * m_OrthographicSize, m_OrthographicNear, m_OrthographicFar);
+                    }
                     break;
                 }
             case ProjectionType::Perspective:
                 {
-                    m_ProjectionMatrix = glm::perspective(m_PerspectiveVerticalFOV, m_AspectRatio, m_PerspectiveNear, m_PerspectiveFar);
+                    if (Graphics::RendererAPI::GetAPI() == Platform::GraphicsAPI::Vulkan)
+                    {
+                        m_ProjectionMatrix = glm::perspectiveRH_ZO(m_PerspectiveVerticalFOV, m_AspectRatio, m_PerspectiveNear, m_PerspectiveFar);
+                    }
+                    else
+                    {
+                        m_ProjectionMatrix = glm::perspective(m_PerspectiveVerticalFOV, m_AspectRatio, m_PerspectiveNear, m_PerspectiveFar);
+                    }
                     break;
                 }
         }
