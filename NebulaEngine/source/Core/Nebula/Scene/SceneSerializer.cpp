@@ -165,6 +165,7 @@ namespace Nebula
             for (auto entity : entities)
             {
                 uint64_t uuid = entity["Entity"].as<uint64_t>();
+                if (uuid == 0) uuid = UUID();
 
                 std::string tag;
                 auto tagComponent = entity["TagComponent"];
@@ -172,7 +173,7 @@ namespace Nebula
 
                 NB_CORE_TRACE("Deserializing entity with ID = {}, name = {}", uuid, tag);
 
-                Entity deserializedEntity = m_Scene->CreateEntity(tag);
+                Entity deserializedEntity = m_Scene->CreateEntityWithUUID(uuid, tag);
 
                 auto transformComponent = entity["TransformComponent"];
                 if (transformComponent)
@@ -242,7 +243,7 @@ namespace Nebula
     {
         out << YAML::BeginMap;
         {
-            out << YAML::Key << "Entity" << YAML::Value << "0";
+            out << YAML::Key << "Entity" << YAML::Value << entity.GetUUID();
 
             if (entity.HasComponent<TagComponent>())
             {

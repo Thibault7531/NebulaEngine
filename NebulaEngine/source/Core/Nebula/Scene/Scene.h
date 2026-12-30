@@ -3,6 +3,7 @@
 #include <box2d/box2d.h>
 #include <entt/entt.hpp>
 
+#include "Nebula/CoreSystems/Asset/UUID.h"
 #include "Nebula/CoreSystems/Core/Timestep.h"
 #include "Nebula/Renderer/Cameras/EditorCamera.h"
 
@@ -22,6 +23,7 @@ namespace Nebula
         void OnViewportResize(uint32_t width, uint32_t height);
 
         Entity CreateEntity(const std::string& name = "Unnamed Entity");
+        Entity CreateEntityWithUUID(UUID uuid, const std::string& name = "Unnamed Entity");
         void DestroyEntity(Entity entity);
 
         Entity GetPrimaryCameraEntity();

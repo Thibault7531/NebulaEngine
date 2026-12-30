@@ -29,7 +29,7 @@ namespace Nebula
         m_DefaultTexture->SetData(colors.data(), sizeof(glm::vec4) * colors.size(), Graphics::Texture::DataFormat::RGBA);
     }
 
-    uint64_t AssetManager::ImportAsset(std::string_view virtualPath)
+    UUID AssetManager::ImportAsset(std::string_view virtualPath)
     {
         std::string pathKey(virtualPath);
 
@@ -60,7 +60,7 @@ namespace Nebula
             AssetType deducedType = DeducedAssetType(physicalPath);
             if (deducedType == AssetType::None) return 0;
 
-            metadata.UUiD = GenerateUUID();
+            metadata.UUiD = UUID();
             metadata.Type = deducedType;
             metadata.VirtualPath = pathKey;
             WriteMetadataFile(metaPath, metadata);
@@ -76,7 +76,7 @@ namespace Nebula
     {
         if (!handle || width == 0 || height == 0) return m_DefaultTexture;
 
-        const uint64_t uuid = ComputeSVGVariantUUID(handle.UUID, width, height);
+        const UUID uuid = ComputeSVGVariantUUID(handle.uuid, width, height);
 
         {
             std::shared_lock readLock(m_CacheMutex);
@@ -139,19 +139,9 @@ namespace Nebula
         m_PendingAssetDeletions.push_back({ asset, 0 });
     }
 
-    uint64_t AssetManager::GenerateUUID()
+    UUID AssetManager::ComputeSVGVariantUUID(UUID baseUUID, uint32_t width, uint32_t height)
     {
-        static std::mt19937_64 rng(std::random_device{}());
-        uint64_t uuid = 0;
-        while (uuid == 0) {
-            uuid = rng();
-        }
-        return uuid;
-    }
-
-    uint64_t AssetManager::ComputeSVGVariantUUID(uint64_t baseUUID, uint32_t width, uint32_t height)
-    {
-        uint64_t variantUUID = baseUUID ^ (static_cast<uint64_t>(width) << 32 | height);
+        uint64_t variantUUID = baseUUID ^ (static_cast<uint64_t>(width) << 64 | height);
         return variantUUID | (1ULL << 63);
     }
 

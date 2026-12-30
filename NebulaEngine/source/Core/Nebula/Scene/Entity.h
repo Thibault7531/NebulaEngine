@@ -2,7 +2,9 @@
 
 #include <entt/entt.hpp>
 
+#include "Components.h"
 #include "Scene.h"
+#include "Nebula/CoreSystems/Asset/UUID.h"
 #include "Nebula/CoreSystems/Core/Core.h"
 
 namespace Nebula {
@@ -46,6 +48,9 @@ namespace Nebula {
         operator bool() const { return m_EntityHandle != entt::null; }
         operator uint32_t() const { return static_cast<uint32_t>(m_EntityHandle); }
         operator entt::entity() const { return m_EntityHandle; }
+
+        UUID GetUUID() { return GetComponent<IDComponent>().uuid; }
+
         bool operator ==(const Entity& other) const { return m_EntityHandle == other.m_EntityHandle && m_Scene == other.m_Scene; }
         bool operator !=(const Entity& other) const { return !operator==(other); }
 
@@ -56,3 +61,5 @@ namespace Nebula {
     };
 
 }
+
+#include "Scene.inl"

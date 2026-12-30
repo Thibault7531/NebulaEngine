@@ -1,4 +1,5 @@
 #pragma once
+#include "UUID.h"
 
 namespace Nebula
 {
@@ -22,7 +23,7 @@ namespace Nebula
     public:
         virtual ~Asset() = default;
 
-        uint64_t GetUUID() const { return m_UUID; }
+        UUID GetUUID() const { return m_UUID; }
         virtual AssetType GetAssetType() const = 0;
         uint32_t GetRefCount() const { return m_RefCount.load(std::memory_order::relaxed); }
 
@@ -46,19 +47,19 @@ namespace Nebula
         void OnZeroRefCount();
 
     private:
-        uint64_t m_UUID = 0;
+        UUID m_UUID = 0;
         mutable std::atomic<uint32_t> m_RefCount{ 0 };
     };
 
     template <AssetDerived T>
     struct AssetHandle
     {
-        uint64_t UUID = 0;
+        UUID uuid = 0;
 
         constexpr AssetHandle() = default;
-        constexpr explicit AssetHandle(uint64_t uuid) : UUID(uuid) {}
+        constexpr explicit AssetHandle(UUID uuid) : uuid(uuid) {}
 
-        constexpr bool IsValid() const { return UUID != 0; }
+        constexpr bool IsValid() const { return uuid != 0; }
         constexpr explicit operator bool() const { return IsValid(); }
         constexpr auto operator<=>(const AssetHandle& other) const = default;
     };

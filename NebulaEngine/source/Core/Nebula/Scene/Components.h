@@ -3,14 +3,24 @@
 #include <glm.hpp>
 #include <gtc/matrix_transform.hpp>
 #define GLM_ENABLE_EXPERIMENTAL
+#include <box2d/box2d.h>
 #include <gtx/quaternion.hpp>
 
 #include "Nebula/Graphics/Texture.h"
 #include "Nebula/Renderer/Cameras/SceneCamera.h"
-#include "Nebula/Scene/ScriptableEntity.h"
 
 namespace Nebula
 {
+
+    struct IDComponent
+    {
+        UUID uuid;
+
+        IDComponent() = default;
+        IDComponent(const IDComponent&) = default;
+        IDComponent(UUID uuid)
+            : uuid(uuid) {}
+    };
 
     struct TagComponent
     {
@@ -66,6 +76,8 @@ namespace Nebula
         CameraComponent() = default;
         CameraComponent(const CameraComponent&) = default;
     };
+
+    class ScriptableEntity;
 
     struct NativeScriptComponent
     {

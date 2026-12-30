@@ -11,7 +11,7 @@ namespace Nebula
 {
     struct AssetMetadata
     {
-        uint64_t UUiD = 0;
+        UUID UUiD = 0;
         AssetType Type = AssetType::None;
         std::string VirtualPath;
     };
@@ -23,14 +23,14 @@ namespace Nebula
 
         void SetDevice(Ref<Graphics::Device> device);
 
-        uint64_t ImportAsset(std::string_view virtualPath);
+        UUID ImportAsset(std::string_view virtualPath);
         template <AssetDerived T>
         AssetRef<T> GetAsset(std::string_view virtualPath, void* spec = nullptr);
         template <AssetDerived T>
         AssetRef<T> GetAsset(AssetHandle<T> handle, void* spec = nullptr);
         AssetRef<Graphics::Texture2D> GetSVGTexture(AssetHandle<SVGAsset> handle, uint32_t width, uint32_t height, const Graphics::Texture::TextureSpecification& spec = {});
 
-        bool IsAssetValid(uint64_t uuid) { return m_AssetRegistry.find(uuid) != m_AssetRegistry.end(); }
+        bool IsAssetValid(UUID uuid) { return m_AssetRegistry.find(uuid) != m_AssetRegistry.end(); }
 
         void ProcessDeferredAssetDeletions();
 
@@ -38,12 +38,11 @@ namespace Nebula
         friend class Asset;
 
         template <AssetDerived T>
-        AssetRef<T> LoadAssetFromSource(uint64_t uuid, AssetType type, void* spec = nullptr);
+        AssetRef<T> LoadAssetFromSource(UUID uuid, AssetType type, void* spec = nullptr);
         void NotifyAssetDeletion(Asset* asset);
 
     private:
-        static uint64_t GenerateUUID();
-        static uint64_t ComputeSVGVariantUUID(uint64_t baseUUID, uint32_t width, uint32_t height);
+        static UUID ComputeSVGVariantUUID(UUID baseUUID, uint32_t width, uint32_t height);
 
         static AssetMetadata ReadMetadataFile(const std::filesystem::path& path);
         static void WriteMetadataFile(const std::filesystem::path& path, const AssetMetadata& metadata);
@@ -61,11 +60,11 @@ namespace Nebula
 
         AssetRef<Graphics::Texture2D> m_DefaultTexture;
 
-        std::unordered_map<uint64_t, AssetMetadata> m_AssetRegistry;
-        std::unordered_map<std::string, uint64_t> m_VirtualPathToUUID;
+        std::unordered_map<UUID, AssetMetadata> m_AssetRegistry;
+        std::unordered_map<std::string, UUID> m_VirtualPathToUUID;
 
         mutable std::shared_mutex m_CacheMutex;
-        std::unordered_map<uint64_t, Asset*> m_AssetCache;
+        std::unordered_map<UUID, Asset*> m_AssetCache;
 
         std::mutex m_PendingAssetDeletionsMutex;
         std::vector<PendingAssetDeletion> m_PendingAssetDeletions;
@@ -77,7 +76,7 @@ namespace Nebula
     };
 
     template <AssetDerived T>
-    AssetRef<T> AssetManager::LoadAssetFromSource(uint64_t uuid, AssetType type, void* spec)
+    AssetRef<T> AssetManager::LoadAssetFromSource(UUID uuid, AssetType type, void* spec)
     {
         auto it = m_AssetRegistry.find(uuid);
         if (it == m_AssetRegistry.end())
@@ -126,7 +125,7 @@ namespace Nebula
     template <AssetDerived T>
     AssetRef<T> AssetManager::GetAsset(std::string_view virtualPath, void* spec)
     {
-        uint64_t uuid = ImportAsset(virtualPath);
+        UUID uuid = ImportAsset(virtualPath);
         if (uuid == 0)
         {
             AssetType deducedType = DeducedAssetType(virtualPath);
@@ -149,23 +148,23 @@ namespace Nebula
 
         {
             std::shared_lock readLock(m_CacheMutex);
-            if (auto it = m_AssetCache.find(handle.UUID); it != m_AssetCache.end())
+            if (auto it = m_AssetCache.find(handle.uuid); it != m_AssetCache.end())
             {
                 return AssetRef<T>(static_cast<T*>(it->second));
             }
         }
 
         std::unique_lock writeLock(m_CacheMutex);
-        if (auto it = m_AssetCache.find(handle.UUID); it != m_AssetCache.end())
+        if (auto it = m_AssetCache.find(handle.uuid); it != m_AssetCache.end())
         {
             return AssetRef<T>(static_cast<T*>(it->second));
         }
 
-        AssetRef<T> asset = LoadAssetFromSource<T>(handle.UUID, T::GetStaticType(), spec);
+        AssetRef<T> asset = LoadAssetFromSource<T>(handle.uuid, T::GetStaticType(), spec);
         if (asset)
         {
-            asset->m_UUID = handle.UUID;
-            m_AssetCache.emplace(handle.UUID, asset.get());
+            asset->m_UUID = handle.uuid;
+            m_AssetCache.emplace(handle.uuid, asset.get());
         }
         return asset;
     }
